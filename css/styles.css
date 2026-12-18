@@ -192,7 +192,7 @@ svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none;
 .kpi:hover { border-color: var(--border-strong); }
 
 /* ---------- Chart ---------- */
-.chart { width: 100%; height: 220px; display: block; }
+.chart { width: 100%; height: auto; display: block; }
 .chart .grid-line { stroke: var(--border); stroke-width: 1; }
 .chart .axis-label { fill: var(--muted); font-size: 11px; }
 .chart .bar { fill: #34d399; }
@@ -443,3 +443,12 @@ table.table { width: 100%; border-collapse: collapse; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [data-icon] { display: inline-flex; }
+/* El atributo hidden debe ganar siempre a cualquier display (bug detectado en la auditoría visual) */
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .alert-box { flex-wrap: wrap; }
+  .alert-box > div { flex: 1 1 calc(100% - 30px); }
+  .kpi-formula { display: none; }
+  .kpi { padding: 14px 16px; }
+  .kpi-value { margin: 4px 0 0; }
+}

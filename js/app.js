@@ -410,7 +410,7 @@
       <section class="card">
         <div class="card-head"><h2>Ingresos por mes <span class="sub">· últimos 6 meses</span></h2></div>
         <div class="card-body chart-wrap">
-          <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Ingresos por mes. ${esc(tabla)}">${grid}${barras}</svg>
+          <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos por mes. ${esc(tabla)}">${grid}${barras}</svg>
           <div class="chart-tip" hidden></div>
         </div>
         <div class="card-foot">* Mes en curso, hasta hoy. Calculado con las ventas registradas en la pestaña Actividad.</div>
@@ -1315,6 +1315,7 @@
   function initBusquedaGlobal() {
     const input = $('#global-search');
     const box = $('#global-results');
+    if (window.matchMedia('(max-width: 760px)').matches) input.placeholder = 'Buscar cliente…';
     let sel = -1;
     let res = [];
     const pintar = () => {
