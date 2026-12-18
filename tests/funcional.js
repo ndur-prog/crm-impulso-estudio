@@ -773,6 +773,25 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     return `2 de enero: ${valor} · «${sub}»`;
   });
 
+  await prueba('P49', 'Datos guardados por la versión anterior', 'La demo sin tocar de la v1 se sustituye por la actual; si la v1 tenía cambios del usuario, se conservan', async () => {
+    const v1 = await page.evaluate(() => {
+      const d = JSON.parse(JSON.stringify(window.__crm.db));
+      d.version = 1; d.dirty = false; d.clientes = d.clientes.filter((c) => c.id !== 'C28');
+      return d;
+    });
+    await page.evaluate((d) => localStorage.setItem('impulso-crm', JSON.stringify(d)), v1);
+    await page.reload({ waitUntil: 'networkidle' });
+    const sinTocar = await page.evaluate(() => ({ n: window.__crm.db.clientes.length, v: JSON.parse(localStorage.getItem('impulso-crm')).version }));
+    v1.dirty = true;
+    await page.evaluate((d) => localStorage.setItem('impulso-crm', JSON.stringify(d)), v1);
+    await page.reload({ waitUntil: 'networkidle' });
+    const conCambios = await page.evaluate(() => window.__crm.db.clientes.length);
+    assert(sinTocar.n === 28 && sinTocar.v === 2 && conCambios === 27, `${JSON.stringify(sinTocar)} ${conCambios}`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil: 'networkidle' });
+    return `Demo v1 sin tocar (27 fichas) → se carga la v2 con ${sinTocar.n}; v1 con cambios del usuario → se conservan sus ${conCambios} fichas`;
+  });
+
   await prueba('P29', 'Sin errores en consola', '0 errores durante toda la batería', async () => {
     assert(errores.length === 0, errores.join(' | '));
     return '0 errores';

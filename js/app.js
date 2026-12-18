@@ -116,8 +116,9 @@
       try { s = JSON.parse(raw); } catch (e) { s = null; }
       const r = s && (s.version === VERSION || s.version === 1) ? C.sanitizar(s) : { ok: false };
       if (r.ok) {
-        // Si el usuario no ha tocado nada, la demo se regenera con las fechas de hoy.
-        if (r.db.dirty || r.db.anchor === hoyISO()) {
+        // Si el usuario no ha tocado nada, la demo se regenera con las fechas de hoy
+        // (y también si la guardó una versión anterior del CRM, para que vea los datos actuales).
+        if (r.db.dirty || (r.db.anchor === hoyISO() && s.version === VERSION)) {
           if (r.descartados) avisoCarga = `Se han ignorado ${plural(r.descartados, 'registro dañado', 'registros dañados')} de los datos guardados.`;
           return r.db;
         }
