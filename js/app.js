@@ -178,10 +178,10 @@
      ======================================================================= */
   const ui = {
     cli: { q: '', seg: 'todos', ent: '', origen: '', sort: 'nombre', dir: 1 },
-    tareas: { tab: 'pendientes', prio: '', tipo: '' },
+    tareas: { tab: 'pendientes', prio: '', tipo: '', ent: '' },
     act: { q: '', tipo: 'todo', periodo: 'mes' },
     ficha: { filtro: 'todo', todo: false, id: '' },
-    panel: { tab: 'renovar' },
+    panel: { tab: 'renovar', todo: false },
   };
 
   /* =======================================================================
@@ -201,6 +201,11 @@
     const h = location.hash.replace(/^#\/?/, '') || 'panel';
     const [nombre, param] = h.split('/');
     return { nombre: VIEWS[nombre] ? nombre : 'panel', param: param ? decodeURIComponent(param) : '' };
+  }
+  /* Si hay una ficha abierta, «Registrar actividad» y «Nueva tarea» la traen ya elegida */
+  function clienteEnPantalla() {
+    const r = rutaDesdeHash();
+    return r.nombre === 'cliente' && cliente(r.param) ? r.param : undefined;
   }
   function render() {
     const r = rutaDesdeHash();
@@ -375,6 +380,7 @@
     { id: 'leads', label: 'Leads por cerrar', vacio: 'No hay leads pendientes de cerrar.',
       regla: `leads que ya hicieron la sesión de prueba o llevan ${CONFIG.DIAS_LEAD_FRIO} días o más sin contacto.` },
   ];
+  const MAX_OP = 5; // filas visibles por pestaña; el resto, con «Ver más»
   function cardOportunidades() {
     const op = C.oportunidades(db, idx, hoyISO());
     const tab = ui.panel.tab;
@@ -386,7 +392,8 @@
         <div class="card-head"><h2>${icon('target')}Acciones recomendadas</h2><span class="sub">Reglas fijas, sin IA</span></div>
         <div class="tabs" role="tablist" aria-label="Tipo de acción">${tabs}</div>
         <div id="op-panel" role="tabpanel" aria-labelledby="op-tab-${tab}">
-          ${lista.length ? `<ul class="list">${lista.map((o) => filaOportunidad(tab, o)).join('')}</ul>` : vacio(def.vacio)}
+          ${lista.length ? `<ul class="list">${(ui.panel.todo ? lista : lista.slice(0, MAX_OP)).map((o) => filaOportunidad(tab, o)).join('')}</ul>` : vacio(def.vacio)}
+          ${lista.length > MAX_OP && !ui.panel.todo ? `<div class="list-more"><button class="btn btn-ghost btn-sm" type="button" data-action="op-mas">Ver ${lista.length - MAX_OP} más</button></div>` : ''}
         </div>
         <div class="card-foot"><strong>Cómo se elige:</strong> ${esc(def.regla)}</div>
       </section>`;
@@ -594,8 +601,8 @@
       return `<tr class="clickable" data-href="#/cliente/${c.id}">
         <td><div class="who">${avatar(c)}<div><a class="name" href="#/cliente/${c.id}">${esc(nombreCompleto(c))}</a><div class="sub">${esc(c.telefono)}</div></div></div></td>
         <td>${badgeSeg(c)}</td>
-        <td>${esc(c.objetivo)}</td>
-        <td>${esc(c.entrenador)}</td>
+        <td class="col-obj">${esc(c.objetivo)}</td>
+        <td class="col-ent">${esc(c.entrenador)}</td>
         <td class="num">${celdaSaldo(c)}</td>
         <td class="num">${s.ultimaSesion ? fmtRel(s.ultimaSesion) : '<span class="muted">—</span>'}</td>
         <td class="num">${eur(s.gastado)}</td>
@@ -613,7 +620,7 @@
     return `
       <div class="toolbar" style="padding:8px 18px;border-bottom:0"><span class="result-count" style="margin-left:0">${lista.length} de ${db.clientes.length} clientes</span></div>
       <div class="table-wrap desktop-table"><table class="table">
-        <thead><tr>${thSort('nombre', 'Cliente')}${thSort('estado', 'Estado')}<th>Objetivo</th><th>Entrenador</th>${thSort('saldo', 'Bono', 'num')}${thSort('ultima', 'Última sesión', 'num')}${thSort('gastado', 'Total gastado', 'num')}${thSort('proxima', 'Próximo seguimiento')}</tr></thead>
+        <thead><tr>${thSort('nombre', 'Cliente')}${thSort('estado', 'Estado')}<th class="col-obj">Objetivo</th><th class="col-ent">Entrenador</th>${thSort('saldo', 'Bono', 'num')}${thSort('ultima', 'Última sesión', 'num')}${thSort('gastado', 'Total gastado', 'num')}${thSort('proxima', 'Próximo seguimiento')}</tr></thead>
         <tbody>${filas}</tbody></table></div>
       <div class="mobile-list">${tarjetas}</div>`;
   }
@@ -641,27 +648,12 @@
     const s = stats(c.id);
     const seg = segmento(c);
 
-    let aviso = '';
-    if (seg === 'lead') {
-      const etapa = C.ETAPAS.find((e) => e.id === C.etapaLead(s));
-      aviso = `<div class="alert-box blue">${icon('info')}<div class="grow"><strong>Lead · etapa «${etapa.label}».</strong> ${s.prueba ? `Hizo la sesión de prueba ${fmtRel(s.prueba.fecha)}: buen momento para cerrar.` : 'Aún no ha comprado ningún bono.'} Cuando registres su primera venta pasará a ser cliente automáticamente.</div>
-        <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="${waLead(c, !!s.prueba)}">${icon('message')}WhatsApp</a>
-        <button class="btn btn-primary btn-sm" type="button" data-action="new-activity" data-id="${c.id}" data-tipo="venta">Registrar venta</button>
-        <button class="btn btn-danger-ghost btn-sm" type="button" data-action="lead-discard" data-id="${c.id}">${icon('ban')}Descartar</button></div>`;
-    } else if (seg === 'baja') {
-      aviso = `<div class="alert-box gray">${icon('info')}<div class="grow"><strong>${s.ventas ? 'Cliente dado de baja.' : 'Lead descartado.'}</strong> Si vuelve, registra su compra y se reactivará automáticamente.</div></div>`;
-    } else if (seg === 'novuelve') {
-      aviso = `<div class="alert-box amber">${icon('alert')}<div class="grow"><strong>Lleva ${diasSinVenir(c)} días sin venir.</strong> Conviene contactar para recuperarlo.</div>
-        <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="${waRecuperar(c)}">${icon('message')}WhatsApp</a>
-        ${botonTareaRapida(c, 'Recuperar cliente')}</div>`;
-    } else if (seg === 'activo' && s.saldo <= UMBRAL_BONO) {
-      aviso = `<div class="alert-box amber">${icon('ticket')}<div class="grow"><strong>${s.saldo <= 0 ? 'Bono agotado.' : (s.saldo === 1 ? 'Le queda 1 sesión de bono.' : `Le quedan ${s.saldo} sesiones de bono.`)}</strong> Buen momento para ofrecer la renovación.</div>
-        <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="${waBono(c, s.saldo)}">${icon('message')}WhatsApp</a>
-        ${botonTareaRapida(c, 'Renovación de bono')}</div>`;
-    }
-
+    const ub = C.ultimoBono(s);
+    // El saldo se explica con la última compra (antes ponía «2 de 50 compradas», el total histórico, y confundía)
+    const origenSaldo = !ub ? '' : Number(ub.sesiones) === 1 ? `sesión suelta del ${fmtFecha(ub.fecha)}`
+      : s.saldo <= ub.sesiones ? `de ${ub.sesiones} · bono del ${fmtFecha(ub.fecha)}` : `último bono: ${ub.sesiones}, del ${fmtFecha(ub.fecha)}`;
     const saldoTxt = c.estado === 'cliente' || s.comprado > 0
-      ? `<span class="${s.saldo < 0 ? 'saldo neg' : s.saldo <= UMBRAL_BONO ? 'saldo low' : ''}">${s.saldo}</span> <small>de ${s.comprado} compradas</small>`
+      ? `<span class="${s.saldo < 0 ? 'saldo neg' : s.saldo <= UMBRAL_BONO ? 'saldo low' : ''}">${s.saldo}</span> <small>${origenSaldo}</small>`
       : '—';
 
     const pendientes = db.tareas.filter((t) => t.clienteId === c.id && t.estado === 'pendiente').sort((a, b) => (a.vence < b.vence ? -1 : 1));
@@ -686,6 +678,7 @@
             <button class="btn btn-secondary" type="button" data-action="edit-client" data-id="${c.id}">${icon('edit')}Editar</button>
           </div>
         </div>
+        ${bloqueFicha360(c, s, seg)}
         <div class="stat-row">
           <div class="stat"><div class="lbl">Sesiones de bono restantes</div><div class="val">${saldoTxt}</div></div>
           <div class="stat"><div class="lbl">Total gastado</div><div class="val">${eur(s.gastado)}</div></div>
@@ -693,9 +686,8 @@
           <div class="stat"><div class="lbl">${c.estado === 'lead' ? 'Lead desde' : 'Cliente desde'}</div><div class="val">${fmtFecha(c.alta)} <small>${s.sesiones} sesiones</small></div></div>
         </div>
       </section>
-      ${aviso ? `<div class="mt">${aviso}</div>` : ''}
 
-      <div class="grid grid-main mt">
+      <div class="grid grid-main ficha-grid mt">
         <section class="card" id="historial">
           <div class="card-head"><h2>Historial</h2>
             <div class="seg" role="group" aria-label="Filtrar historial">${[['todo', 'Todo'], ['sesion', 'Sesiones'], ['venta', 'Ventas'], ['contacto', 'Contactos']].map(([k, l]) => `<button type="button" aria-pressed="${ui.ficha.filtro === k}" class="${ui.ficha.filtro === k ? 'on' : ''}" data-action="ficha-filtro" data-f="${k}">${l}</button>`).join('')}</div>
@@ -703,7 +695,7 @@
           ${timeline(s.acts)}
         </section>
         <div class="stack">
-          <section class="card">
+          <section class="card" id="tareas-ficha">
             <div class="card-head"><h2>Tareas</h2><button class="btn btn-ghost btn-sm" type="button" data-action="new-task" data-id="${c.id}">${icon('plus')}Añadir</button></div>
             ${pendientes.length ? pendientes.map((t) => itemTarea(t, false)).join('') : vacio('Sin tareas pendientes.')}
             ${hechas.length ? `<div class="group-title">Completadas (${hechas.length})</div>${hechas.slice(0, 5).map((t) => itemTarea(t, false)).join('')}` : ''}
@@ -728,6 +720,63 @@
       </div>`;
   }
 
+  /* ---------- Ficha 360: resumen y próxima acción ----------
+     Texto con plantillas y reglas fijas de core.js (resumenCliente y
+     proximaAccion). No es IA: con los mismos datos sale siempre lo mismo.
+     Incluye los avisos y botones que antes iban en un recuadro aparte. */
+  const COLOR_PROXIMA = { cerrar: 'blue', retomar: 'blue', prueba: 'blue', renovar: 'amber', recuperar: 'amber', nada: 'green', baja: 'gray' };
+  const ICONO_PROXIMA = { cerrar: 'target', retomar: 'message', prueba: 'calendar', renovar: 'ticket', recuperar: 'alert', nada: 'check', baja: 'info' };
+  function bloqueFicha360(c, s, seg) {
+    const hoy = hoyISO();
+    const p = C.proximaAccion(c, s, hoy);
+    const wa = (href) => `<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="${href}" title="Abre WhatsApp con el mensaje ya escrito">${icon('message')}WhatsApp</a>`;
+    const rapida = (tipo) => (p.tarea && tieneTareaPendiente(c.id, tipo) ? '' : botonTareaRapida(c, tipo));
+    let botones = '';
+    let extra = '';
+    if (seg === 'lead') {
+      const etapa = C.ETAPAS.find((e) => e.id === C.etapaLead(s));
+      extra = `Etapa «${etapa.label}». Cuando registres su primera venta pasará a ser cliente automáticamente.`;
+      botones = `${wa(waLead(c, !!s.prueba))}
+        <button class="btn btn-primary btn-sm" type="button" data-action="new-activity" data-id="${c.id}" data-tipo="venta">Registrar venta</button>
+        <button class="btn btn-danger-ghost btn-sm" type="button" data-action="lead-discard" data-id="${c.id}">${icon('ban')}Descartar</button>`;
+    } else if (seg === 'baja') {
+      extra = 'Si vuelve, registra su compra y se reactivará automáticamente.';
+    } else if (seg === 'novuelve') {
+      botones = `${wa(waRecuperar(c))}${rapida('Recuperar cliente')}`;
+    } else if (s.saldo <= UMBRAL_BONO) {
+      botones = `${wa(waBono(c, s.saldo))}${rapida('Renovación de bono')}`;
+    }
+    let principal = esc(p.texto);
+    let cls = COLOR_PROXIMA[p.id] || 'gray';
+    let ico = ICONO_PROXIMA[p.id] || 'info';
+    if (p.tarea) {
+      const t = p.tarea;
+      const due = p.estado === 'vencida' ? `Vencida ${fmtRel(t.vence)}` : p.estado === 'hoy' ? 'Hoy' : `${fmtFecha(t.vence)} · ${fmtRel(t.vence)}`;
+      principal += ` <span class="task-due ${p.estado === 'vencida' ? 'overdue' : p.estado === 'hoy' ? 'today' : ''}">${icon(p.estado === 'vencida' ? 'alert' : 'clock')}${due}</span>`;
+      botones = `<button class="btn btn-primary btn-sm" type="button" data-action="toggle-task" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.descripcion)}">${icon('check')}Hecha</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-action="task-postpone" data-id="${t.id}" aria-label="Posponer un día: ${esc(t.descripcion)}" title="Pasar la tarea a mañana">${icon('forward')}Posponer</button>${botones}`;
+      if (p.estado === 'vencida') cls = 'red';
+      else if (cls === 'green' || cls === 'gray') cls = 'blue';
+      ico = 'tasks';
+    }
+    const motivo = [p.motivo, extra, p.pendientes > 1 ? `Tiene ${plural(p.pendientes, 'tarea pendiente', 'tareas pendientes')}: las verás en «Tareas».` : ''].filter(Boolean).join(' ');
+    return `
+      <div class="ficha-360">
+        <div class="resumen">
+          <div class="mini-lbl">Resumen <span class="auto" title="Frase construida con plantillas a partir de los registros de la ficha. No usa inteligencia artificial.">automático, sin IA</span></div>
+          <p>${esc(C.resumenCliente(c, s, hoy))}</p>
+        </div>
+        <div class="alert-box proxima ${cls}" id="proxima-accion">${icon(ico)}
+          <div class="grow">
+            <div class="mini-lbl">Próxima acción${p.origen === 'tarea' ? ' · tarea programada' : ' · según las reglas'}</div>
+            <div class="proxima-txt">${principal}</div>
+            ${motivo ? `<div class="proxima-why">${esc(motivo)}</div>` : ''}
+            ${botones ? `<div class="proxima-btns">${botones}</div>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }
+
   function tituloActividad(a) {
     if (a.tipo === 'venta') {
       const p = D.PRODUCTOS[a.producto];
@@ -748,7 +797,7 @@
           ${a.descripcion && a.tipo !== 'venta' ? `<div class="tl-desc">${esc(a.descripcion)}</div>` : ''}
           <div class="tl-meta">${fmtFecha(a.fecha)} · ${fmtRel(a.fecha)}${a.tipo === 'venta' ? ` · ${esc(a.pago || '')}${a.sesiones ? ` · +${a.sesiones} sesiones` : ''}` : ''}${a.entrenador ? ` · con ${esc(a.entrenador)}` : ''}</div>
         </div>
-        <button class="icon-btn" type="button" title="Eliminar registro" aria-label="Eliminar registro" data-action="delete-activity" data-id="${a.id}">${icon('trash')}</button>
+        <button class="icon-btn" type="button" title="Eliminar registro" aria-label="Eliminar registro: ${esc(tituloActividad(a))} del ${fmtFecha(a.fecha)}" data-action="delete-activity" data-id="${a.id}">${icon('trash')}</button>
       </li>`).join('');
     const mas = lista.length > MAX
       ? `<div class="card-foot" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Mostrando los ${MAX} registros más recientes de ${lista.length}.</span><button class="btn btn-secondary btn-sm" type="button" data-action="ficha-todo">Ver historial completo</button></div>`
@@ -770,7 +819,7 @@
       : `<span class="task-due ${vencida ? 'overdue' : esHoy ? 'today' : ''}">${icon(vencida ? 'alert' : 'clock')}${vencida ? `Vencida (${fmtRel(t.vence)})` : esHoy ? 'Hoy' : `${fmtFecha(t.vence)} · ${fmtRel(t.vence)}`}</span>`;
     return `
       <div class="task${vencida ? ' overdue' : ''}${hecha ? ' done' : ''}">
-        <button type="button" class="check${hecha ? ' on' : ''}" data-action="toggle-task" data-id="${t.id}" aria-pressed="${hecha}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}" title="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${icon('check')}</button>
+        <button type="button" class="check${hecha ? ' on' : ''}" data-action="toggle-task" data-id="${t.id}" aria-pressed="${hecha}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}: ${esc(t.descripcion)}" title="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${icon('check')}</button>
         <div class="task-body">
           <div class="task-desc">${esc(t.descripcion)}</div>
           <div class="task-meta">
@@ -781,9 +830,9 @@
           </div>
         </div>
         <div class="task-actions">
-          ${hecha ? '' : `<button class="icon-btn" type="button" title="Posponer un día" aria-label="Posponer un día" data-action="task-postpone" data-id="${t.id}">${icon('forward')}</button>`}
-          ${hecha || compacto ? '' : `<button class="icon-btn" type="button" title="Editar tarea" aria-label="Editar tarea" data-action="task-edit" data-id="${t.id}">${icon('edit')}</button>`}
-          ${compacto ? '' : `<button class="icon-btn" type="button" title="Eliminar tarea" aria-label="Eliminar tarea" data-action="delete-task" data-id="${t.id}">${icon('trash')}</button>`}
+          ${hecha ? '' : `<button class="icon-btn" type="button" title="Posponer un día" aria-label="Posponer un día: ${esc(t.descripcion)}" data-action="task-postpone" data-id="${t.id}">${icon('forward')}</button>`}
+          ${hecha || compacto ? '' : `<button class="icon-btn" type="button" title="Editar tarea" aria-label="Editar tarea: ${esc(t.descripcion)}" data-action="task-edit" data-id="${t.id}">${icon('edit')}</button>`}
+          ${compacto ? '' : `<button class="icon-btn" type="button" title="Eliminar tarea" aria-label="Eliminar tarea: ${esc(t.descripcion)}" data-action="delete-task" data-id="${t.id}">${icon('trash')}</button>`}
         </div>
       </div>`;
   }
@@ -791,7 +840,7 @@
     const f = ui.tareas;
     const hoy = hoyISO();
     const en7 = sumarDias(hoy, 7);
-    const pasa = (t) => (!f.prio || t.prioridad === f.prio) && (!f.tipo || t.tipo === f.tipo);
+    const pasa = (t) => (!f.prio || t.prioridad === f.prio) && (!f.tipo || t.tipo === f.tipo) && (!f.ent || (cliente(t.clienteId) || {}).entrenador === f.ent);
     const pend = db.tareas.filter((t) => t.estado === 'pendiente' && pasa(t)).sort((a, b) => (a.vence < b.vence ? -1 : a.vence > b.vence ? 1 : D.PRIORIDADES.indexOf(a.prioridad) - D.PRIORIDADES.indexOf(b.prioridad)));
     const hechas = db.tareas.filter((t) => t.estado === 'hecha' && pasa(t)).sort((a, b) => (a.completada < b.completada ? 1 : -1));
     const grupos = [
@@ -810,6 +859,7 @@
     }
     const optP = `<option value="">Todas las prioridades</option>` + D.PRIORIDADES.map((p) => `<option value="${p}" ${f.prio === p ? 'selected' : ''}>Prioridad ${p}</option>`).join('');
     const optT = `<option value="">Todos los tipos</option>` + D.TIPOS_TAREA.map((t) => `<option ${f.tipo === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    const optE = `<option value="">Todo el equipo</option>` + D.ENTRENADORES.map((e) => `<option ${f.ent === e ? 'selected' : ''}>${esc(e)}</option>`).join('');
     const nVencidas = grupos[0][1].length;
     return `
       <div class="page-head">
@@ -827,6 +877,7 @@
           </div>
           <select class="sel" data-filter="tareas-prio" aria-label="Prioridad">${optP}</select>
           <select class="sel" data-filter="tareas-tipo" aria-label="Tipo de tarea">${optT}</select>
+          <select class="sel" data-filter="tareas-ent" aria-label="Entrenador/a" title="Tareas de los clientes de cada entrenador/a">${optE}</select>
         </div>
         ${cuerpo}
       </section>`;
@@ -1116,6 +1167,7 @@
             ${campo('telefono', 'Teléfono', `<input id="f-telefono" name="telefono" inputmode="tel" maxlength="15" value="${esc(v.telefono)}" placeholder="600 000 000" autocomplete="off">`, { req: true })}
             ${campo('email', 'Email', `<input id="f-email" name="email" type="email" maxlength="80" value="${esc(v.email)}" placeholder="nombre@example.com" autocomplete="off">`)}
           </div>
+          <div id="aviso-duplicado" role="status" aria-live="polite"></div>
           <div class="form-row">
             ${campo('estado', 'Estado', `<select id="f-estado" name="estado">${options(estados, v.estado, (o) => o)}</select>`)}
             ${campo('entrenador', 'Entrenador/a', `<select id="f-entrenador" name="entrenador">${options(conValor(D.ENTRENADORES, v.entrenador), v.entrenador)}</select>`)}
@@ -1133,8 +1185,21 @@
         <div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Cancelar</button><button class="btn btn-primary" type="submit">${c ? 'Guardar cambios' : 'Crear cliente'}</button></div>
       </form>`, (m) => {
       const form = $('form', m);
+      // Aviso de posibles duplicados mientras se escribe (antes de guardar)
+      let espera = null;
+      const revisar = () => {
+        const val = (k) => $(`#f-${k}`, m).value.trim();
+        const d = C.buscarDuplicados({ nombre: val('nombre'), apellidos: val('apellidos'), telefono: val('telefono'), email: val('email') }, db, c ? c.id : null);
+        $('#aviso-duplicado', m).innerHTML = avisoDuplicado(d);
+      };
+      ['nombre', 'apellidos', 'telefono', 'email'].forEach((k) => $(`#f-${k}`, m).addEventListener('input', () => {
+        clearTimeout(espera);
+        espera = setTimeout(revisar, 250);
+      }));
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        clearTimeout(espera);
+        revisar();
         limpiarErrores(form);
         const fd = new FormData(form);
         const datos = {
@@ -1171,6 +1236,27 @@
         }
       });
     });
+  }
+
+  /* Recuadro de duplicados del formulario de cliente: teléfono o email
+     repetidos impiden guardar (y se dice de quién son); mismo nombre y
+     primer apellido solo avisa, porque pueden ser dos personas distintas. */
+  function avisoDuplicado(d) {
+    const ficha = (x) => `<button class="btn btn-secondary btn-sm" type="button" data-action="open-dup" data-id="${x.id}">Abrir ficha de ${esc(x.nombre)}</button>`;
+    const quien = (x) => `<strong>${esc(nombreCompleto(x))}</strong> (${esc(SEG[segmento(x)].label.toLowerCase())})`;
+    if (d.telefono || d.email) {
+      const mismo = d.telefono && d.email && d.telefono.id === d.email.id;
+      const frases = mismo
+        ? [`El teléfono y el email ya son de ${quien(d.telefono)}.`]
+        : [d.telefono && `El teléfono ya es de ${quien(d.telefono)}.`, d.email && `El email ya es de ${quien(d.email)}.`].filter(Boolean);
+      const personas = [d.telefono, d.email].filter((x, i, arr) => x && arr.findIndex((y) => y && y.id === x.id) === i);
+      return `<div class="alert-box red">${icon('alert')}<div class="grow">${frases.join(' ')} No se puede repetir: si es la misma persona, abre su ficha en lugar de crear otra.<div class="proxima-btns">${personas.map(ficha).join('')}</div></div></div>`;
+    }
+    if (d.nombre.length) {
+      const lista = d.nombre.slice(0, 3);
+      return `<div class="alert-box amber">${icon('info')}<div class="grow">Ya tienes ${lista.length === 1 ? 'una ficha' : 'fichas'} con este nombre: ${lista.map((x) => `${quien(x)}, <span style="white-space:nowrap">tel. ${esc(x.telefono)}</span>`).join('; ')}. Si es la misma persona, ábrela; si no, puedes guardar igualmente.<div class="proxima-btns">${lista.map(ficha).join('')}</div></div></div>`;
+    }
+    return '';
   }
 
   /* ---------- Actividad: sesión, venta, contacto ---------- */
@@ -1659,7 +1745,8 @@
         }, () => ir('#/clientes'));
       });
     },
-    'new-activity': (el) => formActividad(el.dataset.id, el.dataset.tipo),
+    'open-dup': (el) => { cerrarModal(); ir('#/cliente/' + el.dataset.id); },
+    'new-activity': (el) => formActividad(el.dataset.id || clienteEnPantalla(), el.dataset.tipo),
     'delete-activity': (el) => {
       const a = db.actividades.find((x) => x.id === el.dataset.id);
       if (!a) return;
@@ -1667,7 +1754,7 @@
         conDeshacer('Registro eliminado.', () => { db.actividades = db.actividades.filter((x) => x.id !== a.id); });
       });
     },
-    'new-task': (el) => formTarea(el.dataset.id),
+    'new-task': (el) => formTarea(el.dataset.id || clienteEnPantalla()),
     'quick-task': (el) => formTarea(el.dataset.id, el.dataset.tipo),
     'toggle-task': (el) => {
       const t = db.tareas.find((x) => x.id === el.dataset.id);
@@ -1709,8 +1796,16 @@
       input.click();
     },
     shortcuts: () => ayudaAtajos(),
+    'op-mas': () => {
+      ui.panel.todo = true;
+      const card = $('#oportunidades');
+      if (card) card.outerHTML = cardOportunidades();
+      const sexta = $$('#oportunidades .list-item .title')[MAX_OP];
+      if (sexta) sexta.focus();
+    },
     'op-tab': (el) => {
       ui.panel.tab = el.dataset.tab;
+      ui.panel.todo = false;
       const card = $('#oportunidades');
       if (card) card.outerHTML = cardOportunidades();
       const b = $(`#op-tab-${ui.panel.tab}`);
@@ -1772,6 +1867,7 @@
       if (f === 'cli-origen') { ui.cli.origen = v; refrescarClientes(); }
       if (f === 'tareas-prio') { ui.tareas.prio = v; render(); }
       if (f === 'tareas-tipo') { ui.tareas.tipo = v; render(); }
+      if (f === 'tareas-ent') { ui.tareas.ent = v; render(); }
       if (f === 'act-periodo') { ui.act.periodo = v; render(); }
     });
     // Tooltip del gráfico
@@ -1814,8 +1910,8 @@
       const k = e.key;
       if (k === '/') { e.preventDefault(); $('#global-search').focus(); }
       else if (k === 'n' || k === 'N') { e.preventDefault(); formCliente(); }
-      else if (k === 'a' || k === 'A') { e.preventDefault(); formActividad(); }
-      else if (k === 't' || k === 'T') { e.preventDefault(); formTarea(); }
+      else if (k === 'a' || k === 'A') { e.preventDefault(); formActividad(clienteEnPantalla()); }
+      else if (k === 't' || k === 'T') { e.preventDefault(); formTarea(clienteEnPantalla()); }
       else if (k === '?') { e.preventDefault(); ayudaAtajos(); }
       else if (/^[1-6]$/.test(k)) { e.preventDefault(); ir('#/' + NAV[Number(k) - 1].id); }
     });

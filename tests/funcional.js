@@ -121,7 +121,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.fill('#f-telefono', '611 204 318'); // teléfono de Marta
     await page.click('.modal button[type="submit"]');
     const dup = await page.locator('[data-field="telefono"] .err').textContent();
-    assert(errs >= 3 && errTel && errMail && dup.includes('Ya hay'), 'validación incompleta');
+    assert(errs >= 3 && errTel && errMail && dup.includes('ya es de Marta'), 'validación incompleta: ' + dup);
     return `Vacío: ${errs} campos en rojo; teléfono corto, email mal y teléfono duplicado rechazados`;
   });
 
@@ -790,6 +790,117 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'networkidle' });
     return `Demo v1 sin tocar (27 fichas) → se carga la v2 con ${sinTocar.n}; v1 con cambios del usuario → se conservan sus ${conCambios} fichas`;
+  });
+
+  /* ---------- Versión 2.1: mejoras tras la prueba de uso y el informe de buenas prácticas ---------- */
+  await prueba('P50', 'Ficha 360: resumen y próxima acción', 'Arriba de la ficha: frase con los datos (sin IA) y la próxima acción con sus botones', async () => {
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil: 'networkidle' });
+    await go('#/cliente/C01');
+    const resumen = (await page.locator('.ficha-360 .resumen').textContent()).replace(/\s+/g, ' ');
+    const prox = (await page.locator('#proxima-accion').textContent()).replace(/\s+/g, ' ');
+    const saldo = (await page.locator('.stat .val').first().textContent()).replace(/\s+/g, ' ').trim();
+    await go('#/cliente/C21');
+    const lead = (await page.locator('#proxima-accion').textContent()).replace(/\s+/g, ' ');
+    const botonesLead = await page.locator('#proxima-accion [data-action="lead-discard"], #proxima-accion [data-tipo="venta"], #proxima-accion a[href^="https://wa.me/"]').count();
+    await page.locator('#proxima-accion [data-action="toggle-task"]').click();
+    await page.waitForTimeout(150);
+    const tras = (await page.locator('#proxima-accion .proxima-txt').textContent()).trim();
+    await page.locator('.toast-btn').last().click();
+    await page.waitForTimeout(150);
+    const deshecho = (await page.locator('#proxima-accion .proxima-txt').textContent()).trim();
+    assert(/sin IA/.test(resumen) && /48 sesiones/.test(resumen) && /Ofrecer la renovación del bono/.test(prox) && /^2 de 10 · bono del/.test(saldo)
+      && /tarea programada/.test(lead) && botonesLead === 3 && tras === 'Cerrar la venta del primer bono' && /Llamar para cerrar/.test(deshecho), `${resumen} | ${prox} | ${saldo} | ${lead} | ${botonesLead} | ${tras}`);
+    return `Marta: «${resumen.replace(/^.*sin IA\s*/, '').slice(0, 60)}…» · próxima acción «Ofrecer la renovación del bono» · saldo «${saldo}». Rocío: tarea de hoy → «Hecha» → pasa a la regla «Cerrar la venta del primer bono» → Deshacer`;
+  });
+
+  await prueba('P51', 'Registrar actividad y nueva tarea desde una ficha abierta', 'El botón superior y las teclas A y T traen el cliente ya elegido; fuera de una ficha, no', async () => {
+    await go('#/cliente/C05');
+    await page.click('.topbar [data-action="new-activity"]');
+    const a = await page.inputValue('#f-cliente');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('t');
+    const t = await page.inputValue('#f-cliente');
+    await page.keyboard.press('Escape');
+    await go('#/panel');
+    await page.click('.topbar [data-action="new-activity"]');
+    const panel = await page.inputValue('#f-cliente');
+    await page.keyboard.press('Escape');
+    assert(a === 'C05' && t === 'C05' && panel === '', `${a} ${t} ${panel}`);
+    return 'Desde la ficha C05: actividad y tarea con C05 elegido; desde el panel, sin elegir';
+  });
+
+  await prueba('P52', 'Duplicados mientras se escribe', 'Avisa antes de guardar: teléfono o email repetido bloquea y enlaza la ficha; nombre igual solo avisa', async () => {
+    await page.click('.topbar [data-action="new-client"]');
+    await page.fill('#f-nombre', 'marta');
+    await page.fill('#f-apellidos', 'sanchez');
+    await page.waitForTimeout(400);
+    const nombre = (await page.locator('#aviso-duplicado').textContent()).replace(/\s+/g, ' ');
+    await page.fill('#f-telefono', '611-204-318');
+    await page.waitForTimeout(400);
+    const tel = (await page.locator('#aviso-duplicado').textContent()).replace(/\s+/g, ' ');
+    const rojo = await page.locator('#aviso-duplicado .alert-box.red').count();
+    await page.click('#aviso-duplicado [data-action="open-dup"]');
+    await page.waitForTimeout(200);
+    const hash = await page.evaluate(() => location.hash);
+    const modal = await page.locator('#modal-root .modal').count();
+    assert(/Ya tienes una ficha con este nombre: Marta Sánchez Vidal/.test(nombre) && /teléfono ya es de Marta Sánchez Vidal/.test(tel) && rojo === 1 && hash === '#/cliente/C01' && modal === 0, `${nombre} | ${tel} | ${hash}`);
+    return `Al escribir «marta sanchez»: aviso amarillo; con su teléfono en otro formato: aviso rojo; «Abrir ficha de Marta» cierra el formulario y abre ${hash}`;
+  });
+
+  await prueba('P53', 'Tareas por entrenador/a', 'El filtro deja solo las tareas de los clientes de cada entrenador y suma el total', async () => {
+    await go('#/tareas');
+    const total = await page.locator('.task').count();
+    await page.selectOption('[data-filter="tareas-ent"]', 'Laura');
+    const laura = await page.locator('.task').count();
+    const okLaura = await page.evaluate(() => [...document.querySelectorAll('.task a.link')].every((a) => {
+      const id = a.getAttribute('href').split('/').pop();
+      return window.__crm.db.clientes.find((c) => c.id === id).entrenador === 'Laura';
+    }));
+    await page.selectOption('[data-filter="tareas-ent"]', 'Dani');
+    const dani = await page.locator('.task').count();
+    await page.selectOption('[data-filter="tareas-ent"]', '');
+    assert(laura + dani === total && laura > 0 && dani > 0 && okLaura, `${laura}+${dani} vs ${total}`);
+    return `Laura ${laura} + Dani ${dani} = ${total} tareas pendientes`;
+  });
+
+  await prueba('P54', 'Botones con nombre propio para lectores de pantalla', 'Cada casilla y cada botón de tarea dice qué tarea es (sin nombres repetidos)', async () => {
+    await go('#/tareas');
+    const nombres = await page.locator('.task button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    const unicos = new Set(nombres).size;
+    assert(nombres.length > 10 && unicos === nombres.length && nombres.every((n) => /: ./.test(n)), `${unicos}/${nombres.length}`);
+    return `${nombres.length} botones, ${unicos} nombres distintos (p. ej. «${nombres[0]}»)`;
+  });
+
+  await prueba('P55', 'Tabla de clientes en portátil y tableta', 'Sin scroll lateral escondido: siempre se ven «Total gastado» y «Próximo seguimiento»', async () => {
+    const out = [];
+    for (const w of [902, 1024, 1280, 1366]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await go('#/clientes');
+      const r = await page.evaluate(() => {
+        const tw = document.querySelector('#cli-results .table-wrap');
+        const vis = [...tw.querySelectorAll('th')].filter((t) => t.offsetParent !== null).map((t) => t.textContent.trim());
+        return { sobra: tw.scrollWidth - tw.clientWidth, vis };
+      });
+      assert(r.sobra <= 0 && r.vis.some((v) => v.startsWith('Total gastado')) && r.vis.some((v) => v.startsWith('Próximo')), `${w}: ${JSON.stringify(r)}`);
+      out.push(`${w} px: ${r.vis.length} columnas`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    return out.join(' · ') + ' (0 px ocultos)';
+  });
+
+  await prueba('P56', 'Acciones recomendadas: lista corta', 'Muestra 5 por pestaña y «Ver N más» enseña el resto', async () => {
+    await go('#/panel');
+    const total = Number(await page.locator('#op-tab-renovar .n').textContent());
+    const antes = await page.locator('#oportunidades .list-item').count();
+    await page.click('[data-action="op-mas"]');
+    const despues = await page.locator('#oportunidades .list-item').count();
+    const foco = await page.evaluate(() => document.activeElement.textContent.trim());
+    await page.click('#op-tab-recuperar');
+    await page.click('#op-tab-renovar');
+    const otraVez = await page.locator('#oportunidades .list-item').count();
+    assert(antes === Math.min(5, total) && despues === total && otraVez === antes && foco.length > 0, `${antes} ${despues} ${total} ${otraVez}`);
+    return `Renovar: ${antes} visibles de ${total}; «Ver más» → ${despues} y el foco va a la 6.ª fila («${foco}»)`;
   });
 
   await prueba('P29', 'Sin errores en consola', '0 errores durante toda la batería', async () => {

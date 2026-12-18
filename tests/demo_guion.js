@@ -39,7 +39,10 @@ const { chromium } = require('playwright');
   await p.keyboard.press('Enter');
   await p.waitForTimeout(250);
   const cifras = (await p.locator('.stat .val').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
-  log(3, `«marta» + Enter → ${await txt('.profile-head h1')}: ${cifras.join(' | ')}`);
+  const resumen360 = (await p.locator('.ficha-360 .resumen p').textContent()).trim();
+  const prox = (await p.locator('#proxima-accion .proxima-txt').textContent()).trim();
+  const porque = (await p.locator('#proxima-accion .proxima-why').textContent()).trim();
+  log(3, `«marta» + Enter → ${await txt('.profile-head h1')}. Resumen: «${resumen360}» Próxima acción: «${prox}» (${porque}). Cifras: ${cifras.join(' | ')}`);
 
   // 4. Embudo de leads y venta a Rocío desde su tarjeta
   await p.click('#nav a[href="#/leads"]');

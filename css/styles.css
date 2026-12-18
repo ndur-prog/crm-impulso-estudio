@@ -671,3 +671,38 @@ kbd {
   .tabs { padding: 0 6px; gap: 0; }
   .tab { padding: 10px 7px 9px; font-size: 12.5px; }
 }
+
+/* ---------- Ficha 360: resumen y próxima acción (versión 2.1) ---------- */
+.ficha-360 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 0 20px 18px; }
+.ficha-360 .resumen { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.ficha-360 .resumen p { margin: 4px 0 0; color: var(--text-2); line-height: 1.5; }
+.mini-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.alert-box .mini-lbl { color: inherit; opacity: .85; }
+.mini-lbl .auto { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11.5px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; color: var(--muted); cursor: help; }
+.alert-box.proxima { font-size: 13.5px; }
+.proxima-txt { font-size: 15px; font-weight: 700; margin-top: 3px; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.proxima-txt .task-due { font-size: 12.5px; }
+.proxima-why { margin-top: 3px; }
+.proxima-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.alert-box.green { background: var(--green-bg); color: #064e3b; border: 1px solid #a7f3d0; }
+.alert-box.red .task-due.overdue { color: #991b1b; }
+#aviso-duplicado:empty { display: none; }
+.list-more { padding: 8px 18px 12px; }
+@media (max-width: 900px) { .ficha-360 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .ficha-360 { padding: 0 14px 14px; } }
+/* En una sola columna, las tareas y los datos van antes que el historial largo */
+@media (max-width: 1100px) { .ficha-grid > .stack { order: -1; } }
+
+/* ---------- Tabla de clientes: se adapta a la anchura disponible ----------
+   Se ocultan primero las columnas que también están en la ficha o en los
+   filtros (Objetivo, Entrenador) para que «Total gastado» y «Próximo
+   seguimiento» no queden fuera de la vista con scroll lateral. */
+#cli-results { container-type: inline-size; }
+@container (max-width: 1100px) { .col-obj { display: none; } }
+@container (max-width: 990px) { .col-ent { display: none; } }
+@container (max-width: 820px) {
+  .table th, .table td { padding-left: 10px; padding-right: 10px; }
+  .table th { white-space: normal; }
+  .who { min-width: 170px; }
+}
+.stat .val small { display: inline-block; white-space: nowrap; }

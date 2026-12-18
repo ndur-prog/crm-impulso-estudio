@@ -27,6 +27,8 @@ TIPO = {
     'P36': 'Integración', 'P37': 'Funcional', 'P38': 'Funcional', 'P39': 'Persistencia', 'P40': 'Caso extremo',
     'P41': 'Caso extremo', 'P42': 'Integración', 'P43': 'Integración', 'P44': 'Accesibilidad', 'P45': 'Accesibilidad',
     'P46': 'Compatibilidad', 'P47': 'Rendimiento', 'P48': 'Caso extremo', 'P49': 'Regresión',
+    'P50': 'Funcional', 'P51': 'Funcional', 'P52': 'Caso extremo', 'P53': 'Funcional', 'P54': 'Accesibilidad',
+    'P55': 'Compatibilidad', 'P56': 'Funcional',
 }
 
 def celda(t):
@@ -49,7 +51,7 @@ Todas las cifras de este documento salen de ejecuciones reales (resultados en `t
 
 | Tipo | Herramienta | Resultado ({fecha}) |
 |---|---|---|
-| Pruebas unitarias de la lógica (indicadores, embudo, validaciones, CSV, calendario, carga segura) | `node --test tests/unit.test.js` (Node 22, sin dependencias) | **{ok_u}/{len(unitarias)} superadas** |
+| Pruebas unitarias de la lógica (indicadores, embudo, ficha 360, duplicados, validaciones, CSV, calendario, carga segura) | `node --test tests/unit.test.js` (Node 22, sin dependencias) | **{ok_u}/{len(unitarias)} superadas** |
 | Pruebas funcionales, de integración, casos extremos, accesibilidad, compatibilidad y rendimiento | `tests/funcional.js` (Playwright + Google Chrome), servidor local con las mismas cabeceras que Vercel (`tests/servidor.js`) | **{ok_f}/{len(funcional)} superadas** |
 | Demo del vídeo reproducida clic a clic | `tests/demo_guion.js` | 9 pasos, cifras iguales a las del guion, 0 errores |
 | Web publicada | Navegador de la app de Claude sobre https://crm-impulso-estudio.vercel.app | Ver 4.6 |
@@ -65,7 +67,7 @@ Comprueban la lógica de `js/core.js` sin navegador. Las de datos e indicadores 
 
 ## 4.3 Batería funcional y de integración
 
-Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formularios y comprueba el resultado, igual que una persona. Las pruebas P01 a P30 vienen de la versión 1 (adaptadas a la nueva interfaz); P31 a P49 se añadieron en la auditoría.
+Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formularios y comprueba el resultado, igual que una persona. Las pruebas P01 a P30 vienen de la versión 1 (adaptadas a la nueva interfaz); P31 a P49 se añadieron en la auditoría y P50 a P56 en la ronda de usabilidad de la versión 2.1 (prueba de uso en el navegador y comparación con el informe de buenas prácticas de CRM).
 
 | ID | Tipo | Prueba | Resultado esperado | Resultado obtenido | ✓ |
 |---|---|---|---|---|:-:|
@@ -88,8 +90,9 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 |---|---|---|
 | Campos vacíos | P08 | No guarda y marca en rojo los obligatorios |
 | Valores erróneos (teléfono corto, email mal escrito) | P08, U14 | Rechazados con un mensaje junto al campo |
-| Teléfono o email duplicado | P08, U14 | Rechazado: el teléfono identifica al cliente |
-| Nombre repetido con otro teléfono | P41 | Permitido: dos personas pueden llamarse igual |
+| Teléfono o email duplicado | P08, P52, U14, U29 | Avisado mientras se escribe (aunque el teléfono lleve guiones o el email mayúsculas), con botón para abrir la ficha que ya existe; no se puede guardar |
+| Nombre repetido con otro teléfono | P41, P52 | Aviso amarillo con la ficha parecida, pero se puede guardar: dos personas pueden llamarse igual |
+| Ficha recién creada, sin ningún registro | U26 | El resumen y la próxima acción no muestran huecos («0 sesiones», «—» ni «undefined») |
 | Fecha futura en una actividad | P14 | Rechazada: lo pendiente es una tarea |
 | Fecha anterior al alta del cliente | P41, U15 | Rechazada |
 | Tarea con fecha pasada | P41, U16 | Rechazada al crearla; una tarea ya vencida sí se puede editar |
@@ -110,7 +113,8 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 
 | Entorno | Cómo | Resultado |
 |---|---|---|
-| Ordenador 1440 × 900 | Toda la batería | 49/49 |
+| Ordenador 1440 × 900 | Toda la batería | {ok_f}/{len(funcional)} |
+| Portátil y tableta de 902 a 1366 px | P55 | La tabla de clientes oculta primero Objetivo y Entrenador: sin desplazamiento lateral y con «Total gastado» y «Próximo seguimiento» siempre visibles |
 | Portátil 1024 px | Web publicada, 7 pantallas | 0 px de desplazamiento horizontal |
 | Tablet 900 × 1200 | P46 | Barra lateral compacta de 76 px con nombres para lectores de pantalla; 0 px de desbordamiento en 7 pantallas |
 | Móvil 390 × 844 | P28 | Menú inferior, tablas convertidas en tarjetas, 0 px de desbordamiento en 7 pantallas |
@@ -125,6 +129,8 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 | Versión 1, ordenador (Lighthouse local) | 99 | 96 | 100 | 100 | 0,6 s | 0,9 s | 0 ms |
 | Versión 2, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,5 s | 10 ms |
 | Versión 2, ordenador (Lighthouse local) | 100 | 100 | 100 | 100 | 0,2 s | 0,4 s | 0 ms |
+| Versión 2.1, panel, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,6 s | 10 ms |
+| Versión 2.1, ficha de un lead, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,7 s | 0 ms |
 | **Web publicada, móvil (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 1,1 s | 1,1 s | 0 ms |
 | **Web publicada, ordenador (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 0,2 s | 0,4 s | 0 ms |
 
@@ -169,9 +175,9 @@ Al terminar se restauraron los datos de demostración en ese navegador.
 ## 4.8 Cómo repetir las pruebas
 
 ```bash
-node --test tests/unit.test.js                       # 25 pruebas unitarias, sin instalar nada
+node --test tests/unit.test.js                       # {len(unitarias)} pruebas unitarias, sin instalar nada
 node tests/servidor.js 8770 &                        # servidor local con las cabeceras de vercel.json
-node tests/funcional.js http://localhost:8770/       # 49 pruebas (necesita Playwright y Chrome)
+node tests/funcional.js http://localhost:8770/       # {len(funcional)} pruebas (necesita Playwright y Chrome)
 SOLO=P35,P41 node tests/funcional.js http://localhost:8770/   # repetir solo algunas
 node tests/demo_guion.js http://localhost:8770/      # la demo del vídeo, paso a paso
 ```

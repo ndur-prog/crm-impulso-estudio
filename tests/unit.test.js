@@ -220,8 +220,8 @@ test('Validación de cliente', () => {
   const e1 = C.validarCliente({ ...base, nombre: '', apellidos: '', telefono: '', alta: '' }, db, null, hoy, null);
   assert.deepEqual(Object.keys(e1).sort(), ['alta', 'apellidos', 'nombre', 'telefono']);
   assert.ok(C.validarCliente({ ...base, telefono: '12345' }, db, null, hoy, null).telefono);
-  assert.match(C.validarCliente({ ...base, telefono: '611204318' }, db, null, hoy, null).telefono, /otro cliente/);
-  assert.match(C.validarCliente({ ...base, email: 'marta.sanchez@example.com' }, db, null, hoy, null).email, /otro cliente/);
+  assert.match(C.validarCliente({ ...base, telefono: '611204318' }, db, null, hoy, null).telefono, /ya es de Marta/);
+  assert.match(C.validarCliente({ ...base, email: 'marta.sanchez@example.com' }, db, null, hoy, null).email, /ya es de Marta/);
   assert.ok(C.validarCliente({ ...base, email: 'sin-arroba' }, db, null, hoy, null).email);
   assert.match(C.validarCliente({ ...base, alta: '2027-01-01' }, db, null, hoy, null).alta, /futura/);
   const marta = db.clientes.find((c) => c.id === 'C01');
@@ -374,4 +374,85 @@ test('Escapado HTML: el texto del usuario nunca se interpreta como código', () 
   assert.equal(C.esc('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
   assert.equal(C.esc("O'Brien & Cía"), 'O&#39;Brien &amp; Cía');
   assert.equal(C.esc(undefined), '');
+});
+
+/* ------------------------------------------------------------------
+   Versión 2.1: ficha 360 (resumen y próxima acción) y duplicados
+   ------------------------------------------------------------------ */
+test('Ficha 360: resumen y próxima acción salen en todas las fichas, sin huecos (400 fechas)', () => {
+  DIAS.forEach((dia) => {
+    const { db, idx, hoy } = demo(dia);
+    db.clientes.forEach((c) => {
+      const s = idx.get(c.id);
+      const r = C.resumenCliente(c, s, hoy);
+      const p = C.proximaAccion(c, s, hoy);
+      assert.ok(r.length > 30 && r.endsWith('.'), r);
+      assert.doesNotMatch(r + p.texto + p.motivo, /undefined|NaN|null|—/, `${c.id} ${hoy}: ${r} | ${p.texto} | ${p.motivo}`);
+      assert.ok(p.texto);
+    });
+  });
+  // Fichas recién creadas, sin ningún registro: lead, cliente y baja
+  const { db, hoy } = demo(fecha(2026, 12, 18));
+  ['lead', 'cliente', 'baja'].forEach((estado) => {
+    const c = { id: 'N1', nombre: 'Nueva', apellidos: 'Ficha', telefono: '699 111 222', email: '', estado, entrenador: 'Laura', origen: 'Instagram', objetivo: 'Ganar fuerza', alta: hoy, consentimiento: false, notas: '' };
+    const db2 = { ...db, clientes: db.clientes.concat(c) };
+    const s = C.construirIndice(db2).get('N1');
+    const txt = C.resumenCliente(c, s, hoy) + ' ' + C.proximaAccion(c, s, hoy).texto + ' ' + C.proximaAccion(c, s, hoy).motivo;
+    assert.doesNotMatch(txt, /undefined|NaN|null|—|0 sesiones y 0 €/, txt);
+  });
+});
+
+test('Ficha 360: la próxima acción es la tarea que vence antes y, si no hay, la misma regla que «Acciones recomendadas»', () => {
+  DIAS.filter((_, k) => k % 7 === 0).forEach((dia) => {
+    const { db, idx, hoy } = demo(dia);
+    db.clientes.forEach((c) => {
+      const s = idx.get(c.id);
+      const p = C.proximaAccion(c, s, hoy);
+      const pend = db.tareas.filter((t) => t.clienteId === c.id && t.estado === 'pendiente');
+      if (pend.length) {
+        const primera = pend.map((t) => t.vence).sort()[0];
+        assert.equal(p.origen, 'tarea');
+        assert.equal(p.tarea.vence, primera);
+        assert.equal(p.pendientes, pend.length);
+      } else {
+        assert.equal(p.origen, 'regla');
+      }
+    });
+    const op = C.oportunidades(db, idx, hoy);
+    op.renovar.forEach((o) => assert.equal(C.proximaAccion(o.c, idx.get(o.c.id), hoy).id, 'renovar'));
+    op.recuperar.forEach((o) => assert.equal(C.proximaAccion(o.c, idx.get(o.c.id), hoy).id, 'recuperar'));
+    op.leads.forEach((o) => assert.equal(C.proximaAccion(o.c, idx.get(o.c.id), hoy).id, o.prueba ? 'cerrar' : 'retomar'));
+  });
+});
+
+test('Ficha 360: el saldo se explica con el último bono comprado, no con el total histórico', () => {
+  const { db, idx } = demo(fecha(2026, 12, 18));
+  db.clientes.filter((c) => c.estado === 'cliente').forEach((c) => {
+    const s = idx.get(c.id);
+    const ub = C.ultimoBono(s);
+    const compras = s.acts.filter((a) => a.tipo === 'venta' && a.sesiones > 0);
+    assert.ok(ub, c.id);
+    assert.ok(compras.every((a) => a.fecha <= ub.fecha));
+    assert.ok(ub.sesiones <= s.comprado);
+  });
+});
+
+test('Duplicados: teléfono con otro formato, email en mayúsculas y mismo nombre y primer apellido', () => {
+  const { db } = demo(fecha(2026, 12, 18));
+  const a = db.clientes[0];
+  const tel = C.digitos(a.telefono);
+  const d1 = C.buscarDuplicados({ nombre: 'Otra', apellidos: 'Persona', telefono: `+34 ${tel.slice(0, 3)}-${tel.slice(3)}`.replace('+34 ', ''), email: a.email.toUpperCase() }, db, null);
+  assert.equal(d1.telefono.id, a.id);
+  assert.equal(d1.email.id, a.id);
+  assert.equal(d1.nombre.length, 0);
+  const d2 = C.buscarDuplicados({ nombre: a.nombre.toUpperCase(), apellidos: `${a.apellidos.split(' ')[0]} Otro`, telefono: '699 000 000', email: '' }, db, null);
+  assert.equal(d2.telefono, null);
+  assert.deepEqual(d2.nombre.map((x) => x.id), [a.id]);
+  const d3 = C.buscarDuplicados({ nombre: a.nombre, apellidos: a.apellidos, telefono: a.telefono, email: a.email }, db, a.id);
+  assert.equal(d3.telefono, null, 'al editar no se compara consigo mismo');
+  assert.equal(d3.nombre.length, 0);
+  const d4 = C.buscarDuplicados({ nombre: '', apellidos: '', telefono: tel.slice(0, 5), email: 'a@b' }, db, null);
+  assert.deepEqual(d4, { telefono: null, email: null, nombre: [] }, 'datos a medio escribir no dan falsos avisos');
+  const e = C.validarCliente({ nombre: 'X', apellidos: 'Y', telefono: a.telefono, email: '', estado: 'lead', alta: '2026-12-01' }, db, null, '2026-12-18', null);
+  assert.equal(e.telefono, `Este teléfono ya es de ${C.nombreCompleto(a)}.`);
 });

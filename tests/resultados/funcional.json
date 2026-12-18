@@ -3,7 +3,7 @@
   "id": "P01",
   "nombre": "Abrir el CRM",
   "esperado": "Carga sin errores y muestra el panel",
-  "obtenido": "Panel cargado («Buenos días, Laura»), 3 indicadores, 0 errores en consola",
+  "obtenido": "Panel cargado («Buenas tardes, Laura»), 3 indicadores, 0 errores en consola",
   "ok": true
  },
  {
@@ -213,7 +213,7 @@
   "id": "P32",
   "nombre": "Acciones recomendadas",
   "esperado": "Pestañas con ratón y flechas; «Recuperar» = KPI no vuelven; reglas explicadas",
-  "obtenido": "Renovar 8, Recuperar 4 (= KPI 4); flecha → pasa a «Leads por cerrar» con el foco; WhatsApp con texto prellenado",
+  "obtenido": "Renovar 5, Recuperar 4 (= KPI 4); flecha → pasa a «Leads por cerrar» con el foco; WhatsApp con texto prellenado",
   "ok": true
  },
  {
@@ -318,7 +318,7 @@
   "id": "P47",
   "nombre": "Rendimiento con 10 veces más datos",
   "esperado": "280 fichas y ~8.000 actividades: panel, clientes y embudo en menos de 300 ms",
-  "obtenido": "300 fichas y 7890 actividades → panel 19 ms, clientes 18 ms, leads 35 ms, actividad 8 ms",
+  "obtenido": "300 fichas y 7890 actividades → panel 11 ms, clientes 56 ms, leads 29 ms, actividad 23 ms",
   "ok": true
  },
  {
@@ -333,6 +333,55 @@
   "nombre": "Datos guardados por la versión anterior",
   "esperado": "La demo sin tocar de la v1 se sustituye por la actual; si la v1 tenía cambios del usuario, se conservan",
   "obtenido": "Demo v1 sin tocar (27 fichas) → se carga la v2 con 28; v1 con cambios del usuario → se conservan sus 27 fichas",
+  "ok": true
+ },
+ {
+  "id": "P50",
+  "nombre": "Ficha 360: resumen y próxima acción",
+  "esperado": "Arriba de la ficha: frase con los datos (sin IA) y la próxima acción con sus botones",
+  "obtenido": "Marta: «Cliente desde el 1 jun: 48 sesiones y 2070 € en total. Entre…» · próxima acción «Ofrecer la renovación del bono» · saldo «2 de 10 · bono del 18 nov». Rocío: tarea de hoy → «Hecha» → pasa a la regla «Cerrar la venta del primer bono» → Deshacer",
+  "ok": true
+ },
+ {
+  "id": "P51",
+  "nombre": "Registrar actividad y nueva tarea desde una ficha abierta",
+  "esperado": "El botón superior y las teclas A y T traen el cliente ya elegido; fuera de una ficha, no",
+  "obtenido": "Desde la ficha C05: actividad y tarea con C05 elegido; desde el panel, sin elegir",
+  "ok": true
+ },
+ {
+  "id": "P52",
+  "nombre": "Duplicados mientras se escribe",
+  "esperado": "Avisa antes de guardar: teléfono o email repetido bloquea y enlaza la ficha; nombre igual solo avisa",
+  "obtenido": "Al escribir «marta sanchez»: aviso amarillo; con su teléfono en otro formato: aviso rojo; «Abrir ficha de Marta» cierra el formulario y abre #/cliente/C01",
+  "ok": true
+ },
+ {
+  "id": "P53",
+  "nombre": "Tareas por entrenador/a",
+  "esperado": "El filtro deja solo las tareas de los clientes de cada entrenador y suma el total",
+  "obtenido": "Laura 6 + Dani 6 = 12 tareas pendientes",
+  "ok": true
+ },
+ {
+  "id": "P54",
+  "nombre": "Botones con nombre propio para lectores de pantalla",
+  "esperado": "Cada casilla y cada botón de tarea dice qué tarea es (sin nombres repetidos)",
+  "obtenido": "48 botones, 48 nombres distintos (p. ej. «Marcar como hecha: Último intento de contacto por teléfono»)",
+  "ok": true
+ },
+ {
+  "id": "P55",
+  "nombre": "Tabla de clientes en portátil y tableta",
+  "esperado": "Sin scroll lateral escondido: siempre se ven «Total gastado» y «Próximo seguimiento»",
+  "obtenido": "902 px: 6 columnas · 1024 px: 6 columnas · 1280 px: 6 columnas · 1366 px: 7 columnas (0 px ocultos)",
+  "ok": true
+ },
+ {
+  "id": "P56",
+  "nombre": "Acciones recomendadas: lista corta",
+  "esperado": "Muestra 5 por pestaña y «Ver N más» enseña el resto",
+  "obtenido": "Renovar: 5 visibles de 8; «Ver más» → 8 y el foco va a la 6.ª fila («Elena Romero Prieto»)",
   "ok": true
  },
  {

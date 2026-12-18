@@ -366,6 +366,112 @@
   }
 
   /* ---------------------------------------------------------------------
+     Ficha 360: resumen de la relación y próxima acción.
+     Son frases hechas que se rellenan con los datos de la ficha y las
+     MISMAS reglas fijas de «Acciones recomendadas». No hay IA: con los
+     mismos datos sale siempre el mismo texto.
+       Próxima acción = la tarea pendiente que vence antes; si no hay,
+       la regla que aplica a su situación:
+         lead con prueba hecha       → cerrar la venta del primer bono
+         lead 7+ días sin contacto   → retomar el contacto
+         otro lead                   → proponer la sesión de prueba
+         activo con 2 sesiones o -   → ofrecer la renovación del bono
+         30+ días sin venir          → contactar para que vuelva
+         activo con bono suficiente  → nada urgente
+         baja                        → nada pendiente
+     --------------------------------------------------------------------- */
+  const num1 = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+  function ultimoBono(s) {
+    return s.acts.filter((a) => a.tipo === 'venta' && Number(a.sesiones) > 0).sort(ordenActividad)[0] || null;
+  }
+  function duracionBono(saldo, ritmo) {
+    if (saldo <= 0) return 0;
+    return ritmo > 0 ? Math.max(1, Math.round((saldo / ritmo) * 7)) : null;
+  }
+  const VIA = { 'Formulario web': 'por el formulario web', Instagram: 'por Instagram', 'Recomendación': 'por recomendación', 'Google Maps': 'por Google Maps', 'Paso por el estudio': 'pasando por el estudio' };
+  const via = (origen) => VIA[origen] || `por «${origen}»`; // orígenes importados: se citan tal cual
+  function resumenCliente(c, s, hoy) {
+    const seg = segmento(c, s, hoy);
+    const f = [];
+    if (c.estado === 'lead') {
+      f.push(`Lead desde el ${fmtFecha(c.alta, hoy)}: llegó ${via(c.origen)} con el objetivo «${String(c.objetivo).toLowerCase()}»`);
+      f.push(s.prueba
+        ? `Hizo la sesión de prueba ${fmtRel(s.prueba.fecha, hoy)}${s.prueba.resultado ? ` con resultado ${s.prueba.resultado.toLowerCase()}` : ''} y aún no ha comprado`
+        : `${s.contactos ? `${plural(s.contactos, 'contacto', 'contactos')} hasta ahora` : 'Sin contactos todavía'}; aún no ha hecho la sesión de prueba`);
+      f.push(s.ultimoContacto ? `Último contacto ${fmtRel(s.ultimoContacto, hoy)}` : `Dio sus datos ${fmtRel(c.alta, hoy)}`);
+      return f.join('. ') + '.';
+    }
+    const ultima = s.ultimaSesion ? `última sesión ${fmtRel(s.ultimaSesion, hoy)}` : 'aún no ha venido a ninguna sesión';
+    if (seg === 'baja' && !s.ventas) {
+      f.push(`Lead descartado: llegó ${via(c.origen)} el ${fmtFecha(c.alta, hoy)} y no compró`);
+      f.push(s.ultimoContacto ? `${plural(s.contactos, 'contacto', 'contactos')}; el último, ${fmtRel(s.ultimoContacto, hoy)}` : 'No hubo contactos registrados');
+      return f.join('. ') + '.';
+    }
+    f.push(`${seg === 'baja' ? 'Fue cliente' : 'Cliente'} desde el ${fmtFecha(c.alta, hoy)}: ${plural(s.sesiones, 'sesión', 'sesiones')} y ${eur(s.gastado)} en total`);
+    if (seg === 'baja') {
+      f.push(`Está de baja; ${ultima}`);
+    } else if (seg === 'novuelve') {
+      f.push(`Lleva ${diasSinVenir(c, s, hoy)} días sin venir${s.ultimoContacto ? ` y el último contacto fue ${fmtRel(s.ultimoContacto, hoy)}` : ''}`);
+      if (s.saldo > 0) f.push(`Tiene ${plural(s.saldo, 'sesión pagada', 'sesiones pagadas')} sin usar`);
+    } else {
+      const ritmo = ritmoSemanal(s, hoy);
+      f.push(ritmo > 0
+        ? `Entrena ${num1(ritmo)} ${ritmo === 1 ? 'vez' : 'veces'} por semana con ${c.entrenador}; ${ultima}`
+        : `Entrena con ${c.entrenador}; ${ultima}`);
+      const dias = duracionBono(s.saldo, ritmo);
+      if (!s.comprado) f.push('Aún no ha comprado ningún bono');
+      else if (s.saldo < 0) f.push(`Debe ${plural(-s.saldo, 'sesión', 'sesiones')} del bono`);
+      else if (s.saldo === 0) f.push('Ha agotado el bono');
+      else f.push(`Le ${s.saldo === 1 ? 'queda' : 'quedan'} ${plural(s.saldo, 'sesión', 'sesiones')}${dias ? `: a su ritmo, para unos ${plural(dias, 'día', 'días')}` : ''}`);
+    }
+    return f.join('. ') + '.';
+  }
+  function proximaAccion(c, s, hoy) {
+    const seg = segmento(c, s, hoy);
+    let regla;
+    if (seg === 'baja') {
+      regla = { id: 'baja', texto: 'Nada pendiente', motivo: s.ventas ? 'Ya no entrena en el estudio.' : 'Se descartó como lead.' };
+    } else if (seg === 'lead') {
+      const sinContacto = diasEntre(s.ultimoContacto || c.alta, hoy);
+      if (s.prueba) regla = { id: 'cerrar', texto: 'Cerrar la venta del primer bono', motivo: `Hizo la sesión de prueba ${fmtRel(s.prueba.fecha, hoy)}: buen momento para cerrar.`, tipoTarea: 'Seguimiento de lead' };
+      else if (sinContacto >= CONFIG.DIAS_LEAD_FRIO) regla = { id: 'retomar', texto: 'Retomar el contacto', motivo: `Lleva ${sinContacto} días sin contacto: se está enfriando.`, tipoTarea: 'Seguimiento de lead' };
+      else regla = { id: 'prueba', texto: 'Proponer la sesión de prueba gratuita', motivo: 'Es el siguiente paso del embudo y aún no la ha hecho.', tipoTarea: 'Seguimiento de lead' };
+    } else if (seg === 'novuelve') {
+      regla = { id: 'recuperar', texto: 'Contactar para que vuelva', motivo: `Lleva ${diasSinVenir(c, s, hoy)} días sin venir.`, tipoTarea: 'Recuperar cliente' };
+    } else if (s.saldo <= CONFIG.UMBRAL_BONO) {
+      const dias = duracionBono(s.saldo, ritmoSemanal(s, hoy));
+      const queda = !s.comprado ? 'Aún no ha comprado ningún bono.' : s.saldo < 0 ? `Debe ${plural(-s.saldo, 'sesión', 'sesiones')}.` : s.saldo === 0 ? 'Bono agotado.' : `Le ${s.saldo === 1 ? 'queda' : 'quedan'} ${plural(s.saldo, 'sesión', 'sesiones')}${dias ? ` (unos ${plural(dias, 'día', 'días')} a su ritmo)` : ''}.`;
+      regla = { id: 'renovar', texto: s.comprado ? 'Ofrecer la renovación del bono' : 'Ofrecerle su primer bono', motivo: queda, tipoTarea: 'Renovación de bono' };
+    } else {
+      regla = { id: 'nada', texto: 'Nada urgente', motivo: `Viene con regularidad y le quedan ${plural(s.saldo, 'sesión', 'sesiones')} de bono.` };
+    }
+    const t = s.proxima;
+    if (!t) return Object.assign({ origen: 'regla', tarea: null, pendientes: 0 }, regla);
+    return {
+      origen: 'tarea', id: regla.id, tarea: t, pendientes: s.pendientes.length, tipoTarea: regla.tipoTarea,
+      texto: t.descripcion,
+      estado: t.vence < hoy ? 'vencida' : t.vence === hoy ? 'hoy' : 'futura',
+      motivo: regla.id === 'nada' || regla.id === 'baja' ? '' : regla.motivo,
+    };
+  }
+
+  /* Posibles duplicados al dar de alta: teléfono o email iguales (bloquean
+     el guardado) o el mismo nombre y primer apellido (solo un aviso: puede
+     haber dos personas que se llamen igual). */
+  function buscarDuplicados(datos, db, idActual) {
+    const otros = db.clientes.filter((x) => x.id !== idActual);
+    const tel = digitos(datos.telefono);
+    const email = String(datos.email || '').trim().toLowerCase();
+    const n = norm(datos.nombre);
+    const ap = norm(datos.apellidos).split(/\s+/)[0];
+    return {
+      telefono: RE_TEL.test(tel) ? otros.find((x) => digitos(x.telefono) === tel) || null : null,
+      email: RE_EMAIL.test(email) ? otros.find((x) => String(x.email).toLowerCase() === email) || null : null,
+      nombre: n && ap ? otros.filter((x) => norm(x.nombre) === n && norm(x.apellidos).split(/\s+/)[0] === ap) : [],
+    };
+  }
+
+  /* ---------------------------------------------------------------------
      Validaciones (devuelven { campo: 'mensaje' }; vacío = todo correcto)
      --------------------------------------------------------------------- */
   function validarCliente(datos, db, idActual, hoy, s) {
@@ -373,10 +479,11 @@
     if (!datos.nombre) e.nombre = 'Escribe el nombre.';
     if (!datos.apellidos) e.apellidos = 'Escribe los apellidos.';
     const tel = digitos(datos.telefono);
+    const dup = buscarDuplicados(datos, db, idActual);
     if (!RE_TEL.test(tel)) e.telefono = 'Debe ser un teléfono español de 9 cifras (empieza por 6, 7, 8 o 9).';
-    else if (db.clientes.some((x) => x.id !== idActual && digitos(x.telefono) === tel)) e.telefono = 'Ya hay otro cliente con este teléfono.';
+    else if (dup.telefono) e.telefono = `Este teléfono ya es de ${nombreCompleto(dup.telefono)}.`;
     if (datos.email && !RE_EMAIL.test(datos.email)) e.email = 'El email no tiene un formato válido.';
-    else if (datos.email && db.clientes.some((x) => x.id !== idActual && x.email === datos.email)) e.email = 'Ya hay otro cliente con este email.';
+    else if (dup.email) e.email = `Este email ya es de ${nombreCompleto(dup.email)}.`;
     if (!esFechaISO(datos.alta)) e.alta = 'Indica la fecha de alta.';
     else if (datos.alta > hoy) e.alta = 'La fecha de alta no puede ser futura.';
     else if (s && s.primeraActividad && datos.alta > s.primeraActividad) e.alta = `Su primer registro es del ${fmtFecha(s.primeraActividad, hoy)}: el alta no puede ser posterior.`;
@@ -578,6 +685,7 @@
     esc, norm, digitos, formatearTelefono, nombreCompleto, eur, fmtFecha, fmtRel, plural,
     sanitizar, construirIndice, ordenActividad, segmento, diasSinVenir,
     calcularKPIs, serieIngresos, filtrarClientes, etapaLead, embudo, ritmoSemanal, oportunidades,
+    ultimoBono, resumenCliente, proximaAccion, buscarDuplicados,
     validarCliente, validarActividad, validarTarea,
     celdaCSV, generarCSV, parsearCSV, prepararImportacion, generarICS,
   };
