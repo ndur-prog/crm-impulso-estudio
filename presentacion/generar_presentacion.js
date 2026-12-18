@@ -87,8 +87,8 @@ const THEME = {
     { text: 'Elegido frente a fisioterapia, academia, peluquería, fotógrafo, reformas y asesoría: es el que más repite clientes y vende con bonos.', options: { fontSize: 13, color: 'ECFDF5' } },
   ], { x: 8.8, y: 3.55, w: 3.7, h: 2.9, margin: 0, valign: 'top', isTextBox: true });
   s.addNotes(
-    'Hemos elegido Impulso Estudio, un estudio de entrenamiento personal inventado, con dos entrenadores y unos veinticinco clientes. ' +
-    'Lo elegimos tras comparar siete negocios: aquí los clientes vuelven cada semana, pagan bonos de sesiones y hay que hacerles seguimiento, que es justo lo que pide un CRM. ' +
+    'He elegido Impulso Estudio, un estudio de entrenamiento personal inventado, con dos entrenadores y unos veinticinco clientes. ' +
+    'Lo elegí tras comparar siete negocios: aquí los clientes vuelven cada semana, pagan bonos de sesiones y hay que hacerles seguimiento, que es justo lo que pide un CRM. ' +
     'Hoy el estudio trabaja con agenda en papel, un Excel y WhatsApp, y eso provoca tres problemas: nadie avisa cuando se acaba un bono, no se detecta a quien deja de venir y los interesados de la web se quedan sin llamar. ' +
     'El objetivo del CRM es tener en un solo sitio cada cliente, su historial, su bono y lo que hay que hacer hoy.'
   );
@@ -100,7 +100,7 @@ const THEME = {
   s = pres.addSlide({ masterName: 'CLARA', sectionTitle: 'Diseño' });
   s.addText('Qué guarda el CRM y con qué sistemas habla', { placeholder: 'title' });
   const entidades = [
-    ['Cliente', 'Contacto, estado (lead / cliente / baja), objetivo, entrenador, cómo nos conoció, permiso para promociones'],
+    ['Cliente', 'Contacto, estado (lead / cliente / baja), objetivo, entrenador, origen y permiso para promociones (RGPD)'],
     ['Actividad', 'Sesión, venta, sesión de prueba, llamada, WhatsApp o email, con fecha, importe y resultado'],
     ['Tarea', 'Qué hacer, con quién, para cuándo, prioridad y si está hecha'],
   ];
@@ -115,28 +115,28 @@ const THEME = {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.08, w: 3.75, h: 1.62, rectRadius: 0.1, fill: { color: 'ECFDF5' }, line: { color: C.accent1, width: 1 }, objectName: 'calculado' });
   s.addText([
     { text: 'Se calcula solo, a partir de los registros', options: { bold: true, fontSize: 13, color: '047857', breakLine: true } },
-    { text: 'Saldo del bono, última sesión, «activo» o «no vuelve» y los 3 indicadores del panel. Ninguna cifra está escrita a mano.', options: { fontSize: 12, color: C.text2 } },
+    { text: 'Saldo del bono, «activo» o «no vuelve», etapa del embudo, acciones recomendadas y los 3 indicadores. Ninguna cifra está escrita a mano.', options: { fontSize: 12, color: C.text2 } },
   ], { x: M + 0.2, y: 5.16, w: 3.4, h: 1.46, margin: 0, valign: 'middle', isTextBox: true });
 
   // Mapa de sistemas (captura real de la pantalla «Sistemas» del CRM)
-  const mapW = 7.85, mapH = mapW * 968 / 2212;
-  s.addImage({ path: `${CAP}/mapa_sistemas.png`, x: 4.85, y: 1.4, w: mapW, h: mapH, altText: 'Mapa de sistemas: formulario web e Instagram, agenda de reservas y WhatsApp/email alimentan el CRM; el CRM envía datos a facturación, recordatorios por WhatsApp y email marketing', objectName: 'mapa-sistemas' });
+  const mapW = 7.85, mapH = mapW * 1044 / 2212;
+  s.addImage({ path: `${CAP}/mapa_sistemas.png`, x: 4.85, y: 1.4, w: mapW, h: mapH, altText: 'Mapa de sistemas: el formulario web (CSV), Instagram y WhatsApp, la agenda y los cobros alimentan el CRM; el CRM envía ventas a la gestoría, mensajes de WhatsApp, tareas al calendario y la lista de marketing', objectName: 'mapa-sistemas' });
   const leyenda = [
-    ['059669', 'Funciona ya', 'CSV de ventas para la gestoría y WhatsApp con el mensaje escrito'],
-    ['D97706', 'A mano', 'leads, sesiones y contactos se registran en el CRM'],
-    ['94A3B8', 'Futuro', 'conexión automática por API (formulario, agenda, email)'],
+    ['059669', 'Funciona hoy (5)', 'leads por CSV, gestoría, WhatsApp, calendario y marketing'],
+    ['D97706', 'A mano (3)', 'contactos, sesiones y cobros, con formularios que validan los datos'],
+    ['94A3B8', 'Futuro (4)', 'base de datos con usuarios y conexiones por API'],
   ];
   leyenda.forEach(([col, t, d], i) => {
-    const y = 5.08 + i * 0.55;
-    s.addShape(pres.shapes.OVAL, { x: 4.95, y: y + 0.12, w: 0.2, h: 0.2, fill: { color: col }, line: { type: 'none' }, objectName: `leyenda-${i}` });
-    s.addText([{ text: t + ': ', options: { bold: true, color: C.text1 } }, { text: d, options: { color: C.text2 } }], { x: 5.3, y, w: 7.3, h: 0.44, fontSize: 14, margin: 0, valign: 'middle', isTextBox: true });
+    const y = 5.32 + i * 0.46;
+    s.addShape(pres.shapes.OVAL, { x: 4.95, y: y + 0.1, w: 0.2, h: 0.2, fill: { color: col }, line: { type: 'none' }, objectName: `leyenda-${i}` });
+    s.addText([{ text: t + ': ', options: { bold: true, color: C.text1 } }, { text: d, options: { color: C.text2 } }], { x: 5.3, y, w: 7.4, h: 0.4, fontSize: 14, margin: 0, valign: 'middle', isTextBox: true });
   });
   s.addNotes(
     'El CRM se apoya en tres tipos de registro: el cliente, la actividad (cada sesión, venta o contacto) y la tarea. ' +
     'Todo lo demás se calcula a partir de ellos: el saldo del bono, si el cliente está activo o ha dejado de venir, y los indicadores. Así un indicador nunca contradice a las fichas. ' +
-    'En el mapa de sistemas, a la izquierda están las fuentes: el formulario web e Instagram traen leads, la agenda trae las sesiones y WhatsApp o email las conversaciones. ' +
-    'A la derecha, lo que sale del CRM: las ventas en CSV para la gestoría, los recordatorios por WhatsApp y, en el futuro, el email marketing. ' +
-    'Los colores son honestos: en verde lo que ya funciona, en naranja lo que se registra a mano y en gris lo que sería una mejora futura con API.'
+    'En el mapa de sistemas, a la izquierda están las fuentes: el formulario web, cuyas solicitudes se importan en CSV; los mensajes de Instagram y WhatsApp, la agenda y los cobros, que se registran a mano. ' +
+    'A la derecha, lo que sale del CRM: las ventas en CSV para la gestoría, los mensajes de WhatsApp ya escritos, las tareas al calendario y la lista de marketing solo con quien ha dado permiso. ' +
+    'He sido honesta con los colores: en verde lo que funciona hoy, en naranja lo que se registra a mano y en gris lo que necesitaría una API o una base de datos. Ninguna integración automática se presenta como real.'
   );
 
   // =====================================================================
@@ -145,8 +145,8 @@ const THEME = {
   pres.addSection({ title: 'IA' });
   s = pres.addSlide({ masterName: 'CLARA', sectionTitle: 'IA' });
   s.addText('Construido con IA: dirigir, comprobar y corregir', { placeholder: 'title' });
-  const pasos = ['Encargo detallado', 'Diseño', 'Primera versión', 'Pruebas reales', 'Correcciones'];
-  const subp = ['requisitos + 6 auditorías', 'negocio, datos y mapa', 'HTML, CSS y JS', '30 pruebas en Chrome', 'y vuelta a probar'];
+  const pasos = ['Encargo detallado', 'Versión 1', 'Pruebas reales', 'Auditoría integral', 'Versión 2'];
+  const subp = ['requisitos + 6 auditorías', 'HTML, CSS y JS', '30 pruebas en Chrome', 'código, datos, UX y seguridad', '49 + 25 pruebas'];
   const pw = (W - 2 * M - 4 * 0.12) / 5;
   pasos.forEach((p, i) => {
     const x = M + i * (pw + 0.12);
@@ -156,29 +156,29 @@ const THEME = {
   });
   const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 12 } });
   const filas = [
-    ['Con fechas fijas, el profesor vería «0 € este mes» al abrirlo semanas después', 'Revisión del diseño', 'Los datos se generan relativos al día de hoy'],
-    ['Algunos días del mes los ingresos salían a 0 €', 'Simulación en 27 fechas', 'Escalonar las renovaciones de cada cliente'],
-    ['Al registrar una sesión aparecían los campos de venta', 'Captura en el móvil', 'Fallo de CSS corregido + prueba nueva que lo vigila'],
-    ['Mapa de sistemas con las etiquetas tapadas', 'Revisión visual', 'Diagrama rediseñado'],
-    ['Tarea de «renovar bono» a un cliente con 18 sesiones', 'Auditoría de coherencia', 'Datos de ejemplo corregidos'],
+    ['Con fechas fijas, el profesor vería «0 € este mes» semanas después', 'Revisión del diseño', 'Datos generados respecto al día de hoy'],
+    ['Al registrar una sesión aparecían los campos de venta', 'Captura en el móvil', 'CSS corregido + prueba que lo vigila'],
+    ['7 clientes dados de alta meses antes de su primer registro', 'Auditoría de datos', 'Historial desde el alta, comprobado en 400 fechas'],
+    ['Contraste bajo y botones sin nombre para lectores de pantalla', 'Lighthouse: 90 en accesibilidad (móvil)', 'Colores AA y etiquetas: ahora 100'],
+    ['Tras publicar, quien ya había abierto la v1 seguía viendo 27 clientes', 'Comprobación en la web pública', 'La demo sin tocar se renueva + prueba nueva'],
   ];
   s.addTable([
-    [hdr('Qué falló'), hdr('Cómo lo detectamos'), hdr('Qué se pidió corregir')],
+    [hdr('Qué falló'), hdr('Cómo se detectó'), hdr('Qué se pidió corregir')],
     ...filas.map((f, i) => f.map((t, j) => ({ text: t, options: { fontSize: 13, color: j === 0 ? C.text1 : C.text2, bold: j === 0, fill: { color: i % 2 ? 'FFFFFF' : 'F8FAFC' } } }))),
-  ], { x: M, y: 2.55, w: 8.75, colW: [3.75, 1.9, 3.1], rowH: 0.64, border: { type: 'solid', pt: 0.75, color: 'E2E8F0' }, valign: 'middle', margin: [0.04, 0.08, 0.04, 0.08], objectName: 'tabla-fallos' });
+  ], { x: M, y: 2.55, w: 8.75, colW: [3.55, 2.15, 3.05], rowH: 0.64, border: { type: 'solid', pt: 0.75, color: 'E2E8F0' }, valign: 'middle', margin: [0.04, 0.08, 0.04, 0.08], objectName: 'tabla-fallos' });
 
-  const stats = [['30/30', 'pruebas automáticas superadas en un navegador real'], ['13', 'iteraciones reales documentadas en el registro'], ['v1 → v2', 'una prueba nueva detecta el fallo en la versión 1 y confirma el arreglo en la 2']];
+  const stats = [['49/49', 'pruebas funcionales y de integración en Chrome'], ['25/25', 'pruebas unitarias de los cálculos: indicadores, embudo y validaciones'], ['100', 'en las 4 categorías de PageSpeed, web publicada, móvil y ordenador']];
   stats.forEach(([n, t], i) => {
     const y = 2.55 + i * 1.42;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.65, y, w: 3.08, h: 1.27, rectRadius: 0.1, fill: { color: i === 0 ? 'ECFDF5' : C.background2 }, line: { type: 'none' }, objectName: `stat-${i}` });
     s.addText([{ text: n, options: { fontSize: 32, bold: true, color: i === 0 ? '047857' : C.text1, breakLine: true } }, { text: t, options: { fontSize: 12, color: C.text2 } }], { x: 9.85, y: y + 0.08, w: 2.75, h: 1.12, margin: 0, valign: 'middle', isTextBox: true });
   });
   s.addNotes(
-    'Para construirlo usamos Claude. No le pedimos «hazme un CRM»: le dimos un encargo detallado con los requisitos del profesor, los criterios de evaluación y seis auditorías obligatorias. ' +
-    'Primero diseñó el negocio, los datos y el mapa de sistemas; después hizo una primera versión y la probamos de verdad, con treinta pruebas automáticas en Chrome y capturas en ordenador y móvil. ' +
-    'Ahí aparecieron fallos reales. Por ejemplo, si los datos tenían fechas fijas, el profesor vería cero euros de ingresos al abrirlo semanas después, así que se generan relativos al día de hoy. ' +
-    'Otro: al registrar una sesión aparecían los campos de una venta. Lo detectamos en la captura del móvil, se corrigió y se añadió una prueba que falla en la versión uno y pasa en la dos. ' +
-    'Todo está en el registro de iteraciones y en el historial de GitHub.'
+    'Para construirlo usé Claude. No le pedí «hazme un CRM»: le di un encargo detallado con los requisitos del profesor, los criterios de evaluación y seis auditorías obligatorias. ' +
+    'Hizo una primera versión y la probé de verdad, con treinta pruebas automáticas en Chrome. Salieron fallos reales: con fechas fijas, el profesor vería cero euros de ingresos al abrirlo semanas después, así que los datos se generan respecto al día de hoy. ' +
+    'Después le pedí una auditoría integral con quince reglas, como no inventar integraciones ni resultados y no romper nada que ya funcionara. Encontró, por ejemplo, siete clientes dados de alta meses antes de su primer registro y problemas de contraste para personas con baja visión. ' +
+    'El último fallo apareció al comprobar la web ya publicada: quien había abierto la versión uno ese día seguía viendo los datos antiguos. Se corrigió y se añadió una prueba. ' +
+    'Ahora hay 49 pruebas funcionales y 25 unitarias, y la web publicada saca 100 en PageSpeed. Todo está en el registro de iteraciones y en el historial de GitHub.'
   );
 
   // =====================================================================
@@ -187,16 +187,16 @@ const THEME = {
   pres.addSection({ title: 'Demo' });
   s = pres.addSlide({ masterName: 'CLARA', sectionTitle: 'Demo' });
   s.addText('El CRM en funcionamiento', { placeholder: 'title' });
-  s.addImage({ path: `${CAP}/panel_crop.png`, x: M, y: 1.35, w: 7.7, h: 7.7 * 1320 / 2400, shadow: shadow(), altText: 'Panel del CRM con los tres indicadores, ingresos por mes, bonos a punto de agotarse y tareas de hoy', objectName: 'captura-panel' });
-  s.addImage({ path: `${CAP}/ficha_crop.png`, x: 3.3, y: 4.1, w: 5.0, h: 5.0 * 1080 / 2400, shadow: shadow(), altText: 'Ficha de la clienta Marta Sánchez con saldo de bono, historial y aviso de renovación', objectName: 'captura-ficha' });
+  s.addImage({ path: `${CAP}/panel_crop.png`, x: M, y: 1.35, w: 7.7, h: 7.7 * 1404 / 2328, shadow: shadow(), altText: 'Panel del CRM con los tres indicadores, ingresos por mes, acciones recomendadas y tareas de hoy', objectName: 'captura-panel' });
+  s.addImage({ path: `${CAP}/leads_crop.png`, x: 3.3, y: 4.25, w: 5.0, h: 5.0 * 1080 / 2328, shadow: shadow(), altText: 'Embudo de leads con cuatro etapas y una conversión del 54 % en 90 días', objectName: 'captura-leads' });
   num(s, 1, M + 7.7 - 0.3, 1.22, 0.42);
-  num(s, 2, 3.3 + 5.0 - 0.3, 3.97, 0.42);
+  num(s, 2, 3.3 + 5.0 - 0.3, 4.12, 0.42);
   const funcs = [
-    ['Panel con 3 indicadores', 'Clientes activos, ingresos del mes y clientes que no vuelven, con su fórmula a la vista'],
-    ['Ficha de cada cliente', 'Bono, gasto, historial y botón de WhatsApp con el mensaje ya escrito'],
-    ['Buscar y filtrar', 'Por nombre, teléfono o email, estado, entrenador y origen'],
-    ['Tareas y seguimientos', 'Vencidas en rojo; se crean desde un contacto o desde un aviso'],
-    ['Registrar en 10 segundos', 'Sesión, venta o contacto. Una venta convierte al lead en cliente'],
+    ['Panel con 3 indicadores', 'Activos, ingresos del mes y clientes que no vuelven, con su fórmula a la vista'],
+    ['Acciones recomendadas', 'A quién renovar, recuperar o cerrar, y por qué. Reglas fijas, sin IA'],
+    ['Embudo de leads', 'Nuevo, en contacto, prueba hecha y ganado, con la conversión real'],
+    ['Fichas, búsqueda y registro', 'Una venta convierte al lead en cliente y suma en el panel al momento'],
+    ['Tareas con deshacer', 'Vencidas en rojo, posponer en un clic y exportar al calendario'],
   ];
   funcs.forEach(([t, d], i) => {
     const y = 1.38 + i * 1.08;
@@ -204,13 +204,12 @@ const THEME = {
     s.addText('✓', { x: 8.75, y: y + 0.05, w: 0.3, h: 0.3, fontSize: 12, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
     s.addText([{ text: t, options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } }, { text: d, options: { fontSize: 12, color: C.text2 } }], { x: 9.2, y, w: 3.55, h: 0.98, margin: 0, valign: 'top', isTextBox: true });
   });
-  s.addText('Capturas reales del CRM · 27 clientes ficticios', { x: 8.75, y: 6.75, w: 4, h: 0.25, fontSize: 10, color: C.accent5, margin: 0, isTextBox: true, italic: true });
+  s.addText('Capturas reales de la versión publicada · 28 fichas ficticias', { x: 8.75, y: 6.75, w: 4, h: 0.25, fontSize: 10, color: C.accent5, margin: 0, isTextBox: true, italic: true });
   s.addNotes(
     'Así se ve el CRM. En el panel, número uno, están los tres indicadores: clientes activos, ingresos del mes y clientes que no vuelven, y cada uno muestra cómo se calcula. ' +
-    'Debajo, los bonos que están a punto de agotarse y las tareas de hoy, con las vencidas en rojo. ' +
-    'En la ficha, número dos, se ve el saldo del bono, cuánto ha gastado, todo su historial y un aviso para ofrecerle la renovación por WhatsApp. ' +
-    'Se puede buscar por nombre o teléfono, filtrar por estado o entrenador, y registrar una sesión, una venta o un contacto en segundos. ' +
-    'Si registramos una venta a un interesado, pasa a ser cliente automáticamente y los ingresos del mes suben en ese mismo momento.'
+    'Debajo, las acciones recomendadas: a quién ofrecer la renovación del bono, a quién recuperar y qué leads cerrar. No es inteligencia artificial: son reglas fijas, y cada fila explica por qué aparece. ' +
+    'El número dos es el embudo de leads: cada interesado cambia de etapa solo, según lo que se registra en su historial, y arriba se ve la conversión de los últimos noventa días. ' +
+    'Si registro una venta a un lead, pasa a ser cliente y los ingresos del mes suben en ese mismo momento. Y casi todo se puede deshacer durante unos segundos.'
   );
 
   // =====================================================================
@@ -234,13 +233,13 @@ const THEME = {
     s.addText(titulo, { x, y: 3.95, w: 5.8, h: 0.35, fontSize: 13, bold: true, color, charSpacing: 1, margin: 0, isTextBox: true });
     s.addText(items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1, paraSpaceAfter: 8 } })), { x, y: 4.35, w: 5.8, h: 2.35, fontSize: 15, color: 'E2E8F0', margin: 0, valign: 'top', isTextBox: true });
   };
-  col(M, 'QUÉ GANA EL NEGOCIO', ['Ninguna renovación se olvida: el panel avisa con 2 sesiones de margen', 'Quien deja de venir aparece en cuanto pasan 30 días', 'Los ingresos del mes, al día y sin hacer cuentas'], '34D399');
-  col(6.95, 'PRÓXIMOS PASOS', ['Conectar el formulario web para que los leads entren solos', 'Recordatorios automáticos por la API de WhatsApp Business', 'Usuarios y base de datos en la nube para varios dispositivos'], 'FBBF24');
+  col(M, 'QUÉ GANA EL NEGOCIO', ['Ninguna renovación se olvida: el panel dice a quién llamar y por qué', 'Quien deja de venir aparece en cuanto pasan 30 días', 'Se ve qué leads se enfrían y cuántos acaban comprando'], '34D399');
+  col(6.95, 'PRÓXIMOS PASOS', ['Base de datos en la nube con usuarios: hoy cada navegador guarda sus datos', 'Formulario web conectado para que los leads entren solos', 'Recordatorios con la API de WhatsApp Business'], 'FBBF24');
   s.addNotes(
     'El CRM está hecho con HTML, CSS y JavaScript, sin servidor, y los clientes ficticios vienen cargados en el propio código. ' +
-    'El código está en GitHub y Vercel lo publica gratis: cada cambio que subimos aparece solo en la misma dirección, que se abre sin usuario ni contraseña. ' +
-    'Para el negocio supone no olvidar ninguna renovación, detectar a tiempo a quien deja de venir y tener los ingresos al día. ' +
-    'Como siguientes pasos, conectaríamos el formulario web y WhatsApp Business para que todo entre solo, y añadiríamos usuarios y una base de datos en la nube. Gracias.'
+    'El código está en GitHub y Vercel lo publica gratis: cada cambio que subo aparece solo en la misma dirección, que se abre sin usuario ni contraseña. ' +
+    'Para el negocio supone no olvidar ninguna renovación, detectar a tiempo a quien deja de venir y saber qué interesados se están enfriando. ' +
+    'Un límite que conviene decir: hoy los datos se guardan en cada navegador, así que no es una base de datos compartida ni un sitio seguro para datos reales. Por eso el primer paso sería una base de datos en la nube con usuarios; después, conectar el formulario web y WhatsApp Business. Gracias.'
   );
 
   await pres.writeFile({ fileName: OUT });

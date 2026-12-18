@@ -1,62 +1,95 @@
-// Reproduce, clic a clic, la demo del guion (docs/05_Guion_video_y_defensa.md)
-// para asegurar que cada paso hace lo que dice el guion.
-// Uso: node demo_guion.js <url>
+// Reproduce, clic a clic, la demo del vídeo (docs/05_Guion_video_y_defensa.md)
+// para asegurar que cada paso hace lo que dice el guion y anotar las cifras reales.
+// Uso: node tests/demo_guion.js <url>
 const { chromium } = require('playwright');
 (async () => {
-  const URL = process.argv[2] || 'http://localhost:8000/';
+  const URL = process.argv[2] || 'http://localhost:8765/';
   const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
-  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' })).newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   const log = (n, t) => console.log(`Paso ${n}: ${t}`);
+  const txt = async (sel) => (await p.locator(sel).first().textContent()).replace(/\s+/g, ' ').trim();
+  const kpis = async () => (await p.locator('.kpi-value').allTextContents()).map((t) => t.trim()).join(' | ');
   await p.goto(URL, { waitUntil: 'networkidle' });
-  // Preparación: restaurar datos de demo
-  await p.click('.sidebar [data-action="reset-demo"]');
+
+  // Preparación: «Datos y copias» → «Restaurar datos de demostración»
+  await p.click('.data-menu summary');
+  await p.click('[data-action="reset-demo"]');
   await p.click('.modal [data-ok]');
-  await p.waitForTimeout(200);
-  const k0 = await p.locator('.kpi-value').allTextContents();
-  log(1, `Panel con indicadores ${k0.join(' | ')}`);
-  log(2, `${await p.locator('.card', { hasText: 'Pendiente para hoy' }).locator('.task.overdue').count()} tareas vencidas en rojo en «Pendiente para hoy»`);
-  await p.fill('#global-search', 'marta');
-  await p.keyboard.press('Enter');
-  await p.waitForTimeout(200);
-  log(3, `Buscar «marta» + Enter abre: ${await p.locator('.profile-head h1').textContent()}`);
-  log(4, `Cifras de la ficha: ${(await p.locator('.stat .val').allTextContents()).map((t) => t.trim()).join(' | ')}`);
-  await p.click('[data-action="ficha-filtro"][data-f="venta"]');
-  const nv = await p.locator('.timeline .tl-item').count();
-  await p.click('[data-action="ficha-filtro"][data-f="todo"]');
-  log(5, `Filtro Ventas: ${nv} ventas; Todo de nuevo`);
-  await p.click('.alert-box [data-action="quick-task"]');
+  await p.waitForTimeout(250);
+  log(0, `Demo restaurada: ${await p.evaluate(() => window.__crm.db.clientes.length)} fichas`);
+
+  // 1. Panel e indicadores
+  const k0 = await kpis();
+  log(1, `Panel: ${k0}. Debajo de cada cifra, la línea «Cálculo:»`);
+
+  // 2. Acciones recomendadas: renovar bono → crear tarea
+  const pestañas = (await p.locator('#oportunidades [role="tab"]').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  const primera = await txt('#oportunidades [role="tabpanel"] .list-item');
+  await p.locator('#oportunidades [data-action="quick-task"]').first().click();
   const desc = await p.inputValue('#f-descripcion');
   await p.click('.modal button[type="submit"]');
-  await p.waitForTimeout(200);
-  log(6, `Tarea creada desde el aviso: «${desc}»; ahora el aviso muestra «${(await p.locator('.alert-box .tag').textContent()).trim()}»`);
-  await p.click('#nav a[href="#/clientes"]');
-  await p.click('[data-action="cli-seg"][data-seg="novuelve"]');
-  log(7, `Filtro No vuelven: ${await p.locator('#cli-results .desktop-table tbody tr').count()} clientes`);
-  await p.fill('#global-search', 'rocío');
+  await p.waitForTimeout(250);
+  log(2, `Pestañas ${pestañas.join(' / ')}. Primera fila: «${primera.slice(0, 140)}». Tarea creada: «${desc}»`);
+
+  // 3. Buscar a Marta y ver su ficha
+  await p.fill('#global-search', 'marta');
   await p.keyboard.press('Enter');
-  await p.waitForTimeout(200);
-  await p.click('.alert-box [data-action="new-activity"]');
-  const prod = await p.locator('#f-producto option:checked').textContent();
+  await p.waitForTimeout(250);
+  const cifras = (await p.locator('.stat .val').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  log(3, `«marta» + Enter → ${await txt('.profile-head h1')}: ${cifras.join(' | ')}`);
+
+  // 4. Embudo de leads y venta a Rocío desde su tarjeta
+  await p.click('#nav a[href="#/leads"]');
+  await p.waitForTimeout(250);
+  const etapas = async () => (await p.locator('.kcol .kcount').allTextContents()).map((t) => t.trim()).join('/');
+  const conv0 = (await p.locator('.stats-strip > *').nth(1).innerText()).replace(/\s+/g, ' ');
+  const e0 = await etapas();
+  await p.locator('.kcard', { hasText: 'Rocío Benítez' }).locator('[data-tipo="venta"]').click();
+  const prod = (await p.locator('#f-producto option:checked').textContent()).trim();
+  const imp = await p.inputValue('#f-importe');
   await p.click('.modal button[type="submit"]');
-  await p.waitForTimeout(200);
-  log(8, `Venta a Rocío (${prod}); aviso: «${(await p.locator('.toast').last().textContent()).trim()}»`);
+  await p.waitForTimeout(250);
+  const aviso = (await p.locator('.toast').last().textContent()).trim();
+  const e1 = await etapas();
+  const enGanados = await p.locator('.kcol-ganado .kcard', { hasText: 'Rocío Benítez' }).count();
+  log(4, `Embudo ${e0} («${conv0}»). Venta a Rocío: ${prod}, ${imp} €. Aviso: «${aviso}». Embudo después ${e1}; Rocío en Ganados: ${enGanados === 1 ? 'sí' : 'NO'}; ${(await p.locator('.stats-strip > *').nth(1).innerText()).replace(/\s+/g, ' ')}`);
+
+  // 5. Panel: los indicadores se han actualizado solos
   await p.click('#nav a[href="#/panel"]');
-  await p.waitForTimeout(200);
-  const k1 = await p.locator('.kpi-value').allTextContents();
-  log(9, `Panel después: ${k1.join(' | ')} (antes ${k0.join(' | ')})`);
+  await p.waitForTimeout(250);
+  log(5, `Panel después: ${await kpis()} (antes ${k0})`);
+
+  // 6. Tareas: completar la llamada pendiente de Rocío
   await p.click('#nav a[href="#/tareas"]');
+  await p.waitForTimeout(200);
   await p.locator('.task', { hasText: 'Llamar para cerrar bono tras la sesión de prueba' }).locator('[data-action="toggle-task"]').click();
-  await p.waitForTimeout(200);
-  log(10, `Tarea de Rocío completada; aviso: «${(await p.locator('.toast').last().textContent()).trim()}»`);
+  await p.waitForTimeout(250);
+  log(6, `Tarea de Rocío completada; aviso: «${(await p.locator('.toast').last().textContent()).trim()}»`);
+
+  // 7. Mapa de sistemas
   await p.click('#nav a[href="#/sistemas"]');
-  await p.waitForTimeout(200);
-  log(11, `Sistemas: ${await p.locator('svg.sysmap').count()} mapa visible`);
+  await p.waitForTimeout(250);
+  const leyenda = (await p.locator('.legend-row').first().textContent()).replace(/\s+/g, ' ').trim();
+  log(7, `Sistemas: ${await p.locator('svg.sysmap').count()} mapa; leyenda «${leyenda}»; ${await p.locator('.sys-table tbody tr').count()} filas en la tabla`);
+
+  // 8 (opcional). Importar leads del formulario web
+  await p.click('#nav a[href="#/leads"]');
+  await p.click('[data-action="leads-import"]');
+  await p.setInputFiles('#f-csv', require('path').join(__dirname, '..', 'ejemplos', 'leads_formulario_web.csv'));
+  await p.waitForSelector('.import-sum');
+  const resumen = await txt('.import-sum');
+  await p.click('#btn-importar');
+  await p.waitForTimeout(250);
+  log(8, `Importar CSV: «${resumen}» → ${await p.locator('.kcol-nuevo .kcard').count()} tarjetas en «Nuevo»`);
+
+  // 9 (opcional). Recargar
   await p.reload({ waitUntil: 'networkidle' });
   await p.evaluate(() => { location.hash = '#/panel'; });
-  await p.waitForTimeout(200);
-  log(12, `Tras recargar, panel: ${(await p.locator('.kpi-value').allTextContents()).join(' | ')}`);
+  await p.waitForTimeout(250);
+  log(9, `Tras recargar, panel: ${await kpis()}`);
   console.log(errores.length ? 'ERRORES: ' + errores.join(' | ') : 'Sin errores');
   await b.close();
 })();

@@ -1,28 +1,33 @@
-# 6. Evaluación simulada (como si fuera el profesor)
+# 6. Evaluación simulada: un profesor muy exigente
 
-Hecha el 18 dic 2026, con el CRM ya publicado y verificado. Las notas se basan en evidencias que el profesor puede comprobar, no en haber completado tareas.
+Hecha el 18 dic 2026 sobre la versión 2 publicada, con el criterio de un profesor de ESIC que no regala puntos: solo cuenta lo que puede comprobar él mismo (la URL, el repositorio, el PowerPoint y el vídeo), y cualquier exageración resta.
 
-| Criterio | Peso | Nota | Evidencia | Qué le falta para el 10 |
+| Criterio | Peso | Nota | Lo que convence | Lo que resta |
 |---|---:|---:|---|---|
-| CRM funcional, publicado y mínimos | 40 % | 9,5 | URL pública que abre sin usuario; los 4 mínimos visibles en el panel y la ficha; 27 clientes en el código; 30/30 pruebas en local y 20/20 en la URL pública; código publicado idéntico al del repositorio | Los cambios solo se guardan en el navegador de cada uno (decisión consciente, explicada; no es un requisito) |
-| Uso de la IA: dirección, correcciones y justificación | 30 % | 9 | Encargo detallado con criterios y auditorías; 13 iteraciones reales documentadas; prueba de regresión que falla en v1 y pasa en v2; historial de commits | Que en el vídeo se note que **tú** dirigiste y decidiste. Ver la recomendación de abajo |
-| Negocio y modelo tecnológico | 15 % | 9,5 | 7 negocios comparados con criterios; ficha sin datos innecesarios; 3 indicadores con fórmula; mapa que distingue lo real, lo manual y lo futuro | Ninguna integración es automática (por diseño, y así se dice) |
-| Presentación y demo | 15 % | 8,5 | PowerPoint de 5 diapositivas con capturas reales y notas del orador; guion de vídeo probado clic a clic (`tests/demo_guion.js`) | Depende de la grabación: ritmo, voz y que el paso 9 (los indicadores suben al registrar una venta) se vea claro |
+| El CRM funciona, está publicado y cumple los mínimos | 40 % | **9,3** | Abre sin usuario; los cuatro mínimos se ven en segundos; 28 fichas ficticias en el código; 49 pruebas funcionales y 25 unitarias superadas; PageSpeed 100 en la web publicada; código publicado idéntico al del repositorio | Los cambios viven en el navegador de cada uno (está explicado, pero un CRM real sin datos compartidos es un prototipo). No se ha probado en Safari ni Firefox. Hay tantas funciones que el profesor puede no llegar a verlas todas |
+| Uso de la IA: cómo la has dirigido, qué has corregido y por qué | 30 % | **7,8** | Dos encargos escritos por la alumna (el inicial y la auditoría con 15 reglas), 24 iteraciones documentadas con fallos reales, pruebas que demuestran cada corrección, historial de GitHub | Casi todos los fallos los encontró la propia IA en sus revisiones. Falta al menos un cambio que nazca de **tu** uso del CRM, pedido con tus palabras. Un profesor exigente preguntará «¿qué decidiste tú?» y la respuesta tiene que ser concreta |
+| El negocio y el modelo tecnológico tienen sentido | 15 % | **9,0** | Siete negocios comparados con criterios; ficha sin datos innecesarios; indicadores con fórmula; mapa con tres niveles, frecuencia, método y herramienta; proporcionalidad justificada | El negocio y sus precios son inventados y no se han contrastado con nadie del sector. La importación del formulario supone que la herramienta de la web exporta CSV con esas columnas |
+| Presentación y demo | 15 % | **8,0** (provisional) | PowerPoint de 5 diapositivas con capturas de la versión final y notas; guion de 5 minutos con demo de 2, reproducido clic a clic; plan para cada fallo posible | El vídeo aún no existe y es lo que se evalúa. Las diapositivas 3 y 4 tienen bastante texto: si se leen, aburren |
 
-**Nota ponderada: 9,5 × 0,40 + 9 × 0,30 + 9,5 × 0,15 + 8,5 × 0,15 = 9,2**
+**Nota ponderada: 9,3 × 0,40 + 7,8 × 0,30 + 9,0 × 0,15 + 8,0 × 0,15 = 8,6**
 
-## Revisión crítica
+Es más baja que la autoevaluación de la versión 1 (9,2) a propósito: este profesor no da por buena la dirección de la IA solo porque el registro sea largo, y no puntúa un vídeo que todavía no se ha grabado.
 
-**¿Qué impide el 10?**
-1. **El 30 % de IA se evalúa sobre cómo la diriges tú.** El registro muestra fallos reales, pero muchos los detectó la propia IA en sus auditorías. Lo que más sube esta nota con poco esfuerzo: **usa el CRM 10 minutos y pide tú un cambio concreto** (por ejemplo, algo que eches en falta al grabar la demo). Ese cambio, con tu petición literal, se añade al registro de iteraciones como iteración propia.
-2. **La demo es un vídeo, no en directo.** Conviene confirmar que el profesor lo acepta. Si pide demo en directo, el mismo guion sirve tal cual.
-3. **La calidad de la grabación** (15 %) solo depende de ti: ensaya una vez con el guion antes de grabar.
+## Qué haría subir la nota (por orden de impacto)
 
-**¿Qué podría penalizarse?**
-- Que se lean las diapositivas. Las notas del orador son una guía; dilo con tus palabras.
-- Pulsar el botón de WhatsApp en la demo: abre WhatsApp con un número inventado. El guion avisa de no pulsarlo.
-- Grabar con datos cambiados de otra prueba: pulsa «Restaurar datos de demo» antes.
+1. **Pide tú un cambio real y documéntalo (sube el 30 %).** Usa el CRM diez minutos como si fueras Laura. Cuando algo te moleste o eches algo en falta, pídeselo a la IA con tus palabras, revisa el resultado y, si no te convence, pide que lo corrija. Añádelo al registro de iteraciones con tu petición literal y por qué la hiciste. Un solo cambio propio pesa más que diez detectados por la IA. Estimación: 7,8 → 8,5 o más.
+2. **Graba con el guion y ensaya una vez antes (15 %).** Que se vean claros los pasos 4 y 5 (venta a Rocío y los indicadores subiendo solos), sin leer las diapositivas y en unos 5 minutos.
+3. **Di en el vídeo qué decidiste tú:** elegir el negocio, presentar en vídeo, exigir que no se inventaran integraciones, mantener `localStorage` y explicar sus límites, auditar la versión 1.
+4. **Abre el CRM en Safari** si tienes Mac y comprueba el panel y una venta. Si funciona, se puede añadir a las pruebas.
 
-**Defectos conocidos pendientes:** ninguno que afecte a los requisitos. Limitaciones asumidas y documentadas: sin usuarios ni base de datos compartida; integraciones de entrada manuales.
+## Qué podría penalizarse
 
-**Mejoras con más impacto si hubiera más tiempo:** una iteración pedida por ti (ver punto 1); conectar un formulario web real que cree leads.
+- Leer las diapositivas o pasar de 5 minutos.
+- Decir que algo es automático o que «la IA recomienda»: las integraciones funcionan con archivos o enlaces y las recomendaciones son reglas fijas.
+- Pulsar el botón de WhatsApp en el vídeo (abre un chat con un número inventado).
+- Grabar con datos cambiados: restaura la demo antes.
+- Leer cifras del guion que no coinciden con las de la pantalla (cambian según el día).
+
+## Defectos conocidos
+
+Ninguno que afecte a los requisitos. Limitaciones asumidas y documentadas en `07_Informe_auditoria_v2.md`: sin usuarios ni base de datos compartida, `localStorage` no es seguro para datos reales, las entradas se registran a mano o por CSV, no probado en Safari ni Firefox.

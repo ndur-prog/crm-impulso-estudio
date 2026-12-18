@@ -1,86 +1,107 @@
 # 5. Guion del vídeo y defensa oral
 
-La presentación se entrega como **vídeo grabado de la pantalla** (unos 5 minutos): primero las diapositivas con tu voz y, en medio, el CRM funcionando.
+La presentación se entrega como **vídeo grabado de la pantalla** (unos 5 minutos): primero las diapositivas con tu voz y, en medio, el CRM funcionando durante **2 minutos como máximo**.
 
-## 5.1 Antes de grabar (2 minutos)
+Cada paso de la demo se ha reproducido con un script (`tests/demo_guion.js`) sobre la versión publicada del código. Las cifras de abajo son las del **18 de diciembre de 2026**.
 
-1. Abre la URL del CRM en Chrome, en una ventana grande. Zoom al 100 % (Cmd + 0).
-2. Pulsa **«Restaurar datos de demo»** (abajo a la izquierda) y confirma. Así el vídeo empieza con los 27 clientes de ejemplo, sin restos de pruebas.
-3. Cierra las demás pestañas y activa «No molestar» para que no salgan notificaciones.
-4. Abre el PowerPoint en otra ventana, en modo presentación.
-5. Para grabar en Mac: **Cmd + Mayús + 5 → Grabar pantalla completa**, con micrófono activado en «Opciones».
+> **Importante: las cifras cambian según el día.** Los datos de ejemplo se generan respecto a la fecha de hoy, así que el día que grabes verás otros números en los indicadores (sobre todo en «Ingresos del mes» a principios de mes). Lo que **no cambia** y es lo que tienes que señalar: al vender el bono a Rocío los ingresos suben **exactamente 390 €**, hay **un cliente activo más** y Rocío pasa a **«Ganados»**. Di las cifras que veas en pantalla, no las de este guion.
+
+## 5.1 Antes de grabar (3 minutos)
+
+1. Abre https://crm-impulso-estudio.vercel.app en Chrome, en una ventana grande. Zoom al 100 % (Cmd + 0).
+2. Abajo a la izquierda, pulsa **«Datos y copias» → «Restaurar datos de demostración»** y confirma. Así empiezas con las 28 fichas de ejemplo, sin restos de pruebas.
+3. Si vas a enseñar la importación (paso opcional 8): ve a **Leads → «Importar leads (CSV)» → «Descargar archivo de ejemplo»**, cierra la ventana y mueve el archivo a una carpeta vacía (por ejemplo, «Demo»). Así el selector de archivos del vídeo no enseña tus carpetas personales.
+4. Cierra las demás pestañas y activa «No molestar» para que no salgan notificaciones.
+5. Abre el PowerPoint en otra ventana, en modo presentación.
+6. Para grabar en Mac: **Cmd + Mayús + 5 → Grabar pantalla completa**, con el micrófono activado en «Opciones».
 
 ## 5.2 Estructura del vídeo (≈ 5 min)
 
 | Tiempo | Qué se ve | Mensaje clave |
 |---|---|---|
-| 0:00 – 0:45 | Diapositiva 1 · Negocio | Por qué este negocio y qué problema tiene |
-| 0:45 – 1:30 | Diapositiva 2 · Diseño y mapa | Qué guarda el CRM y con qué sistemas habla (y qué es real) |
-| 1:30 – 2:20 | Diapositiva 3 · IA | Cómo dirigí a la IA, qué falló y cómo se corrigió |
-| 2:20 – 4:20 | **Demo en el navegador** | Que todo funciona de verdad y los indicadores salen de los datos |
-| 4:20 – 5:00 | Diapositiva 5 · Publicación | URL, GitHub + Vercel, valor y próximos pasos |
-
-La diapositiva 4 (capturas) puedes pasarla rápido o saltarla en el vídeo, porque la demo la sustituye. Déjala en el PowerPoint que entregas.
+| 0:00 – 0:40 | Diapositiva 1 · Negocio | Por qué este negocio y qué problema tiene |
+| 0:40 – 1:20 | Diapositiva 2 · Diseño y mapa | Qué guarda el CRM, con qué sistemas habla y qué es real |
+| 1:20 – 2:10 | Diapositiva 3 · IA | Cómo dirigí a la IA, qué falló y cómo se corrigió |
+| 2:10 – 4:10 | **Demo en el navegador (2 min)** | Que todo funciona de verdad y los indicadores salen de los datos |
+| 4:10 – 4:20 | Diapositiva 4 · Capturas | Solo de paso: la demo ya lo ha enseñado |
+| 4:20 – 5:00 | Diapositiva 5 · Publicación | URL, GitHub + Vercel, valor, límites y próximos pasos |
 
 ## 5.3 Texto para cada diapositiva
 
 Está también en las notas del orador del PowerPoint. Léelo un par de veces y dilo con tus palabras.
 
-**Diapositiva 1.** «Hemos elegido Impulso Estudio, un estudio de entrenamiento personal inventado, con dos entrenadores y unos veinticinco clientes. Lo elegimos tras comparar siete negocios: aquí los clientes vuelven cada semana, pagan bonos de sesiones y hay que hacerles seguimiento, que es justo lo que pide un CRM. Hoy el estudio trabaja con agenda en papel, Excel y WhatsApp, y eso provoca tres problemas: nadie avisa cuando se acaba un bono, no se detecta a quien deja de venir y los interesados de la web se quedan sin llamar.»
+**Diapositiva 1.** «He elegido Impulso Estudio, un estudio de entrenamiento personal inventado, con dos entrenadores y unos veinticinco clientes. Lo elegí tras comparar siete negocios: aquí los clientes vuelven cada semana, pagan bonos de sesiones y hay que hacerles seguimiento, que es justo lo que pide un CRM. Hoy el estudio trabaja con agenda en papel, Excel y WhatsApp, y eso provoca tres problemas: nadie avisa cuando se acaba un bono, no se detecta a quien deja de venir y los interesados de la web se quedan sin llamar.»
 
-**Diapositiva 2.** «El CRM guarda tres cosas: el cliente, cada actividad (sesión, venta o contacto) y las tareas. Todo lo demás se calcula: el saldo del bono, si alguien ha dejado de venir y los indicadores, así que nunca se contradicen. En el mapa, a la izquierda, lo que alimenta el CRM: la web, la agenda y WhatsApp. A la derecha, lo que sale: las ventas para la gestoría, los recordatorios y, en el futuro, el email marketing. He sido honesta con los colores: en verde lo que funciona ya, en naranja lo que se registra a mano y en gris lo que sería una mejora con API.»
+**Diapositiva 2.** «El CRM guarda tres cosas: el cliente, cada actividad (sesión, venta o contacto) y las tareas. Todo lo demás se calcula: el saldo del bono, si alguien ha dejado de venir, la etapa de cada lead y los indicadores, así que nunca se contradicen. En el mapa, a la izquierda, lo que alimenta el CRM; a la derecha, lo que sale. He sido honesta con los colores: en verde, cinco conexiones que funcionan hoy con archivos o enlaces; en naranja, lo que se registra a mano, y en gris, lo que necesitaría una API o una base de datos.»
 
-**Diapositiva 3.** «Lo construí con Claude, pero no le pedí "hazme un CRM": le di un encargo con los requisitos, los criterios de evaluación y seis auditorías obligatorias. Hicimos una primera versión y la probamos de verdad, con treinta pruebas automáticas en Chrome. Salieron fallos reales. Por ejemplo, con fechas fijas, el profesor habría visto cero euros de ingresos al abrirlo semanas después, así que los datos se generan relativos al día de hoy. Y al registrar una sesión aparecían los campos de una venta: se corrigió y se añadió una prueba que falla en la versión uno y pasa en la dos.»
+**Diapositiva 3.** «Lo construí con Claude, pero no le pedí "hazme un CRM": le di un encargo con los requisitos, los criterios de evaluación y seis auditorías. Hizo una primera versión y la probé con treinta pruebas automáticas; salieron fallos reales, como que con fechas fijas el profesor vería cero euros de ingresos. Después le pedí una auditoría integral con quince reglas, como no inventar integraciones ni resultados. Encontró, por ejemplo, siete clientes dados de alta meses antes de su primer registro y problemas de contraste. Hoy pasa 49 pruebas funcionales y 25 unitarias, y la web publicada saca 100 en PageSpeed.»
 
-**Diapositiva 5.** «Está hecho con HTML, CSS y JavaScript, sin servidor. El código está en GitHub y Vercel lo publica gratis; cada cambio aparece solo en esta dirección. Para el negocio supone no olvidar ninguna renovación, detectar a tiempo a quien deja de venir y tener los ingresos al día. Como siguientes pasos, conectaría el formulario web y WhatsApp Business para que los datos entren solos, y añadiría usuarios con una base de datos en la nube. Gracias.»
+**Diapositiva 5.** «Está hecho con HTML, CSS y JavaScript, sin servidor. El código está en GitHub y Vercel lo publica gratis; cada cambio aparece solo en esta dirección. Para el negocio supone no olvidar ninguna renovación, detectar a tiempo a quien deja de venir y saber qué interesados se enfrían. Un límite que quiero decir: los datos se guardan en cada navegador, así que no es una base de datos compartida ni un sitio seguro para datos reales. El primer paso sería una base de datos en la nube con usuarios; después, conectar el formulario web y WhatsApp Business. Gracias.»
 
-## 5.4 La demo, paso a paso (≈ 2 min)
+## 5.4 La demo, paso a paso (2 min)
 
 Mueve el ratón despacio y señala con el cursor lo que nombras.
 
-| # | Qué haces | Qué dices | Qué resaltar (puntúa) |
-|---|---|---|---|
-| 1 | Estás en el **Panel** | «Este es el panel que ve Laura cada mañana. Tres indicadores: clientes activos, ingresos de este mes y clientes que no vuelven.» | Señala la línea **«Cálculo:»** de cada tarjeta: los indicadores salen de los datos |
-| 2 | Señala «Pendiente para hoy» | «Aquí están las tareas de hoy; las vencidas salen en rojo.» | Tareas vencidas en rojo |
-| 3 | Escribe **marta** en el buscador de arriba y pulsa Enter | «Puedo buscar a cualquier cliente por nombre, teléfono o email.» | Búsqueda |
-| 4 | En la ficha de Marta, señala las 4 cifras de arriba | «Le quedan 2 sesiones de bono, lleva gastados más de 2.000 euros y vino hace 3 días.» | Saldo del bono calculado |
-| 5 | Pulsa el filtro **Ventas** del historial y luego **Todo** | «Este es su historial: cada sesión, cada bono y cada contacto.» | Historial por cliente |
-| 6 | En el aviso amarillo pulsa **Crear tarea** → **Crear tarea** | «El CRM me avisa de que se le acaba el bono. Creo la tarea de renovación con un clic.» | Seguimientos automáticos (no pulses el botón WhatsApp: abre WhatsApp con un número inventado) |
-| 7 | Menú **Clientes** → filtro **No vuelven** | «Estos cuatro clientes llevan más de un mes sin venir. Son los que hay que recuperar.» | Filtros |
-| 8 | Escribe **rocío** en el buscador → Enter. Pulsa **Registrar venta** en el aviso azul, deja Bono 10 sesiones y pulsa **Guardar** | «Rocío vino a una sesión de prueba. Le registro la venta de un bono de 10 sesiones…» | El aviso dice **«ya es cliente»**: el lead se convierte solo |
-| 9 | Menú **Panel** | «…y fijaos: los ingresos del mes han subido 390 euros y hay un cliente activo más. Los indicadores se actualizan solos.» | **El momento clave**: datos e indicadores conectados |
-| 10 | Menú **Tareas**, marca la casilla de «Llamar para cerrar bono tras la sesión de prueba» (Rocío) | «Y marco como hecha la llamada que tenía pendiente.» | Completar tarea |
-| 11 | Menú **Sistemas** | «Y aquí, dentro del propio CRM, el mapa de sistemas.» | Modelo tecnológico |
-| 12 | (Opcional) Recarga la página con Cmd + R | «Si recargo, los cambios siguen ahí.» | Persistencia |
+| # | Seg. | Qué haces | Qué dices | Qué resaltar (puntúa) |
+|---|:-:|---|---|---|
+| 1 | 15 | Estás en el **Panel** | «Este es el panel que ve Laura cada mañana: clientes activos, ingresos del mes y clientes que no vuelven.» | Señala la línea **«Cálculo:»** de una tarjeta: los indicadores salen de los datos |
+| 2 | 20 | Baja a **«Acciones recomendadas»**. En «Renovar bono», pulsa **Crear tarea** en la primera fila (el 18 dic, Raúl) y luego **Crear tarea** | «El CRM me dice a quién ofrecer la renovación y por qué: a Raúl se le ha acabado el bono y entrena casi dos veces por semana. No es inteligencia artificial: son reglas fijas, y cada fila explica su motivo.» | La línea gris de la fila (el porqué) y la etiqueta **«Reglas fijas, sin IA»** |
+| 3 | 15 | Escribe **marta** en el buscador de arriba y pulsa Enter | «Busco a cualquier cliente por nombre, teléfono o email. Marta tiene dos sesiones de bono, lleva más de 2.000 euros gastados y vino hace tres días.» | Búsqueda y saldo del bono calculado |
+| 4 | 30 | Menú **Leads**. En la tarjeta de **Rocío Benítez** (columna «Prueba hecha») pulsa **Venta**, deja «Bono 10 sesiones · 390 €» y pulsa **Guardar** | «Este es el embudo de interesados: cada uno cambia de etapa solo, según su historial. Rocío hizo la sesión de prueba; le registro la venta de un bono…» | El aviso **«Rocío ya es cliente»**, Rocío pasa a **Ganados** y la **conversión sube** (el 18 dic, de 54 % a 62 %) |
+| 5 | 15 | Menú **Panel** | «…y los ingresos del mes han subido 390 euros y hay un cliente activo más. Nadie ha escrito esas cifras: se recalculan solas.» | **El momento clave**: datos e indicadores conectados |
+| 6 | 10 | Menú **Tareas**, marca la casilla de «Llamar para cerrar bono tras la sesión de prueba» (Rocío) | «Marco como hecha la llamada pendiente. Si me equivoco, puedo deshacerlo.» | Señala el botón **Deshacer** del aviso (no hace falta pulsarlo) |
+| 7 | 15 | Menú **Sistemas** | «Y aquí, dentro del propio CRM, el mapa de sistemas: qué funciona hoy, qué se registra a mano y qué sería futuro.» | Modelo tecnológico honesto |
+| 8 | (opc.) | Menú **Leads → Importar leads (CSV)** → **Elegir archivo CSV** → el archivo de ejemplo → **Importar 3 leads** | «Las solicitudes del formulario web entran con un CSV. Detecta que Lucía ya existe y que un email está mal escrito.» | Integración real con el formulario web |
+| 9 | (opc.) | Recarga con Cmd + R | «Si recargo, los cambios siguen ahí.» | Persistencia |
 
-**Si algo sale mal grabando:** pulsa «Restaurar datos de demo» y vuelve a empezar. Al ser un vídeo, puedes repetirlo las veces que quieras.
+Pasos 1 a 7: unos 2 minutos. Si vas justa de tiempo, quita el 3; si vas holgada, añade el 8.
 
-## 5.5 Lo que más puntúa: que se vea claramente
+## 5.5 Qué puede fallar y qué hacer
 
-- **CRM (40 %):** los cuatro mínimos, uno por uno: fichas + búsqueda (pasos 3-4), registro de ventas o visitas (paso 8), pendientes (pasos 2, 6 y 10), indicadores (pasos 1 y 9). Menciona que hay **27 clientes ficticios cargados en el código**.
-- **Uso de IA (30 %):** di que diste un encargo detallado, que hubo **fallos reales** y cómo se corrigieron, y que hay **30 pruebas automáticas**. Que no parezca que la IA lo hizo sola: tú definiste los criterios y revisaste.
+| Qué puede pasar | Cómo evitarlo o qué hacer |
+|---|---|
+| El vídeo empieza con datos cambiados por pruebas anteriores | Restaurar datos de demostración justo antes de grabar (5.1, paso 2) |
+| Las cifras no coinciden con este guion | Es normal: dependen del día. Di las que veas; lo que no cambia es +390 €, +1 activo y Rocío en «Ganados» |
+| Rocío no aparece en «Prueba hecha» | Ya le registraste la venta antes: restaura los datos de demostración |
+| Te equivocas en un paso (completas otra tarea, borras algo) | Pulsa **Deshacer** en el aviso o Ctrl + Z. Si no, restaura la demo y repite esa parte: es un vídeo, puedes cortar |
+| Se abre una ventana al pulsar una letra fuera de un campo | Son los atajos de teclado (por ejemplo, N abre «Nuevo cliente»). Pulsa Esc. Se pueden desactivar en «Atajos de teclado», abajo a la izquierda |
+| Pulsas el botón de WhatsApp | Abre WhatsApp con un número inventado. Mejor no pulsarlo; si lo haces, explica que el mensaje sale escrito y que una persona lo envía |
+| El selector de archivos enseña tus carpetas | Usa la carpeta vacía preparada en 5.1, o salta el paso 8 |
+| Falla la conexión a internet | Abre `index.html` desde la carpeta del proyecto: funciona sin conexión, con la tipografía del sistema en lugar de Inter (comprobado). Mejor grabar desde la URL publicada |
+| Sale una notificación | Activa «No molestar» antes de grabar |
+
+## 5.6 Lo que más puntúa: que se vea claramente
+
+- **CRM (40 %):** los cuatro mínimos, uno por uno: fichas + búsqueda (paso 3), registro de ventas o visitas (paso 4), pendientes (pasos 2 y 6), indicadores (pasos 1 y 5). Menciona que hay **28 fichas ficticias cargadas en el código** (20 clientes, 5 leads y 3 bajas).
+- **Uso de IA (30 %):** que diste un encargo detallado y, después, una auditoría con reglas; que hubo **fallos reales** y cómo se corrigieron; que hay **49 + 25 pruebas automáticas**. Que no parezca que la IA lo hizo sola: tú definiste los criterios, revisaste y decidiste.
 - **Negocio y modelo (15 %):** por qué este negocio (frente a 6 alternativas) y el mapa con lo real, lo manual y lo futuro.
-- **Presentación (15 %):** ritmo tranquilo, sin leer, y el paso 9 bien explicado.
+- **Presentación (15 %):** ritmo tranquilo, sin leer, y los pasos 4 y 5 bien explicados.
 
-## 5.6 Preguntas que puede hacer el profesor
+## 5.7 Preguntas que puede hacer el profesor
 
 **1. «Si abro el CRM en mi ordenador, ¿veré los clientes que has añadido tú?»**
-No, y es intencionado. Los 27 clientes de ejemplo vienen dentro del código, así que los ves siempre. Los cambios que hace cada persona se guardan en su navegador (localStorage), sin servidor. Para un negocio real, el siguiente paso sería una base de datos en la nube con usuarios.
+No, y es intencionado. Las 28 fichas de ejemplo vienen dentro del código, así que las ves siempre. Los cambios que hace cada persona se guardan en su navegador (localStorage), sin servidor. Para un negocio real haría falta una base de datos en la nube con usuarios.
 
-**2. «¿Por qué no has usado una base de datos o React?»**
-Porque la práctica no lo necesita: sin servidor no hay claves que proteger ni nada que se pueda caer, y Vercel lo publica gratis tal cual. Con tres ficheros, cualquiera puede leer el código. Añadir complejidad no habría mejorado la nota ni el CRM.
+**2. «¿Es seguro guardar clientes en el navegador?»**
+No para datos reales, y no lo presento así: cualquiera con acceso al ordenador podría leerlos y no se comparten entre Laura y Dani. Por eso todos los datos son inventados, hay copia de seguridad en un archivo y la base de datos con usuarios es la primera mejora futura.
 
-**3. «¿Las integraciones del mapa existen?»**
-Dos sí, y se pueden probar: exportar las ventas a CSV para la gestoría y el botón de WhatsApp con el mensaje escrito. El resto se registra a mano y está marcado en naranja; lo gris es mejora futura. No he querido decir que algo es automático si no lo es.
+**3. «Las "acciones recomendadas", ¿son inteligencia artificial?»**
+No. Son tres reglas fijas: renovar a quien le quedan dos sesiones o menos, recuperar a quien lleva más de 30 días sin venir y cerrar a los leads que hicieron la prueba o llevan una semana sin contacto. Cada fila dice por qué aparece.
 
-**4. «¿Cómo sé que los indicadores son correctos?»**
-Porque no hay ninguna cifra escrita a mano: se calculan de las actividades. Hay una prueba que comprueba que los ingresos del panel coinciden con la suma de ventas de la pestaña Actividad, y en la demo se ve cómo suben al registrar una venta.
+**4. «¿Por qué no has usado una base de datos o React?»**
+Porque la práctica no lo necesita: sin servidor no hay claves que proteger ni nada que se pueda caer, y Vercel lo publica gratis tal cual. Con cuatro ficheros de código, cualquiera puede leerlo. Añadir complejidad no habría mejorado el CRM.
 
-**5. «¿Qué hiciste tú y qué hizo la IA?»**
-La IA escribió el código y las pruebas. Yo definí el encargo (requisitos, criterios, auditorías y reglas como no inventar integraciones), revisé cada fase, decidí cómo publicarlo y comprobé el resultado. Los fallos que encontramos y sus correcciones están en el registro de iteraciones y en el historial de GitHub.
+**5. «¿Las integraciones del mapa existen?»**
+Las cinco en verde sí, y cada una tiene una prueba automática: importar leads del formulario en CSV, exportar ventas para la gestoría, WhatsApp con el mensaje escrito, tareas al calendario y lista de marketing solo con quien da permiso. No son automáticas: funcionan con archivos o enlaces. Lo naranja se registra a mano y lo gris necesitaría una API.
 
-**6. «¿Por qué cambian las fechas de los datos de ejemplo?»**
-Porque se generan respecto al día de hoy. Si fueran fijas, al abrir el CRM semanas después los ingresos del mes saldrían a cero y todos parecerían clientes perdidos.
+**6. «¿Cómo sé que los indicadores son correctos?»**
+Porque no hay ninguna cifra escrita a mano: se calculan de las actividades. Una prueba los recalcula con un código independiente en 400 fechas distintas, y otra comprueba que los ingresos del panel coinciden con la suma de ventas de la pestaña Actividad. En la demo se ve cómo suben al registrar una venta.
 
-**7. «¿Y la protección de datos?»**
-Todos los datos son inventados (correos `@example.com`). La ficha no pide datos innecesarios como DNI o dirección y guarda si el cliente acepta promociones, que es lo que exige el RGPD para enviarle publicidad.
+**7. «¿Qué hiciste tú y qué hizo la IA?»**
+La IA escribió el código y las pruebas. Yo definí el encargo (requisitos, criterios y auditorías), escribí la auditoría integral con sus quince reglas, revisé cada fase, decidí cómo publicarlo y comprobé el resultado. Los fallos y sus correcciones están en el registro de iteraciones y en el historial de GitHub.
+
+**8. «¿Por qué la conversión es del 54 %?»**
+De las 13 personas que se dieron de alta en los últimos 90 días, 7 ya han comprado. Es un cálculo sobre los datos de ejemplo, no un dato de mercado.
+
+**9. «¿Y la protección de datos?»**
+Todos los datos son inventados (correos `@example.com`). La ficha no pide datos innecesarios como DNI o dirección, guarda si el cliente acepta promociones y la lista de marketing solo exporta a quien lo ha aceptado.

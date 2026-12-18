@@ -34,8 +34,40 @@ Todo lo que aparece aquí ocurrió de verdad y se puede comprobar en el historia
 
 **Lo que no se cambió y por qué:** se mantuvo `localStorage` en lugar de una base de datos porque la práctica no pide usuarios y añadiría claves y servidores. Se documenta como limitación y mejora futura.
 
+## Segunda ronda: auditoría integral (versión 2)
+
+Tras publicar la versión 1, Beatriz pidió una **auditoría integral y exigente** de todo el proyecto (código, datos, indicadores recalculados de forma independiente, UX/UI, adaptación a tablet y móvil, accesibilidad, rendimiento, seguridad, mapa de sistemas, pruebas, PowerPoint y guion) con **15 reglas obligatorias**. Las que más condicionaron el trabajo:
+
+- No reconstruir desde cero ni eliminar funciones; sin regresiones y con copia de seguridad antes de cambios importantes (se creó la rama `version-1-estable`).
+- No inventar pruebas, resultados, integraciones ni despliegues; distinguir lo implementado de lo que necesita API o configuración.
+- No modificar los datos de forma que los indicadores pierdan coherencia.
+- No presentar `localStorage` como almacenamiento seguro ni multiusuario, y no llamar «inteligencia artificial» a reglas programadas.
+
+| # | Etapa | Problema detectado | Cómo se detectó | Corrección | Resultado |
+|---|---|---|---|---|---|
+| 14 | Datos | **7 clientes estaban dados de alta entre 52 y 301 días antes de su primer registro**, y 2 tareas se habían creado antes del alta del cliente | Script de auditoría que recorre todas las fichas | El generador añade los bonos completos que faltaban entre el alta y el historial | Huecos de 10 días como máximo. Para no alterar los indicadores, los últimos 186 días quedan idénticos: comparado en 400 fechas, 0 diferencias |
+| 15 | Diseño | El embudo no tenía ningún caso de «lead que no compra» con el que comprobar los descartes | Diseño del embudo | Nueva ficha ficticia (Noelia Ramos, lead descartado con motivo) | 28 contactos; prueba unitaria del embudo 2/1/2/7 y conversión 54 % |
+| 16 | Accesibilidad | Lighthouse daba **96 (ordenador) y 90 (móvil)**: texto gris con contraste 4,4:1, blanco sobre verde 3,76:1, botones del móvil sin nombre para lectores de pantalla, logo con nombre accesible distinto de su texto | Lighthouse antes de tocar nada | Colores con contraste AA (5,3:1), etiquetas en los botones, ventanas modales con foco atrapado, enlace «Saltar al contenido» | 100 en accesibilidad, también en la web publicada |
+| 17 | Seguridad | Los datos guardados en el navegador se cargaban sin validar: un registro incompleto o manipulado podía llegar a las pantallas | Revisión del código | Función `sanitizar()` que descarta registros inválidos y guarda aparte una copia de los datos dañados | Pruebas P40 y unitaria con 10 registros maliciosos descartados |
+| 18 | Rendimiento | Google Fonts y los scripts bloqueaban el primer pintado | Lighthouse | Fuente Inter servida desde el propio sitio y scripts con `defer` | Primer pintado en móvil (Lighthouse local): 2,0 s en la v1 → 0,8 s |
+| 19 | Móvil | El panel nuevo desbordaba 56 px en horizontal (las pestañas de «Acciones recomendadas») | Script de capturas que mide el desbordamiento de cada pantalla | Ajuste de la rejilla | 0 px en las 7 pantallas (prueba P28) y en tablet (P46) |
+| 20 | Indicadores | El día 1 de cada mes los ingresos del mes salen a 0 €, lo que puede parecer un error | Recalcular los indicadores en 400 fechas | La tarjeta añade el cierre del mes anterior del día 1 al 5 | Prueba P48 con el reloj del navegador en el 2 de enero |
+| 21 | Deshacer | Con dos avisos «Deshacer» en pantalla, pulsar el más antiguo no hacía nada útil | Prueba P35 (falló) | Solo se ofrece deshacer el último cambio | P35 superada |
+| 22 | Pruebas | La prueba P41 fallaba porque esperaba «0 €» con un espacio normal y el CRM usa un espacio que no se parte | Prueba P41 (falló) | **Se corrigió la prueba, no el CRM**: el formato era correcto | P41 superada |
+| 23 | Publicación | **Al comprobar la web publicada**, un navegador que ya había abierto la v1 ese día seguía viendo los 27 clientes antiguos | Comprobación en el navegador sobre la URL pública | Si los datos de demo son de una versión anterior y no tienen cambios del usuario, se regeneran; si tienen cambios, se conservan | Prueba nueva P49 |
+| 24 | Presentación | Las notas del PowerPoint hablaban en plural («hemos elegido») en una práctica individual | Revisión del guion | Primera persona del singular en notas y guion | Corregido |
+
+**Lo que no se cambió y por qué (segunda ronda):**
+
+- **Sin frameworks ni dependencias.** La auditoría no encontró ningún problema que lo justificara.
+- **Tres indicadores en el panel**, como pide la práctica. La conversión de leads va en su propia vista.
+- **Sin minificar el código.** Ahorraría unos 9 KB, pero el profesor tiene que poder leerlo, y PageSpeed ya da 100 en rendimiento.
+- **Sin `package.json`.** Las pruebas no necesitan instalar nada del proyecto y así Vercel sigue publicando la carpeta tal cual, sin paso de compilación.
+- **`localStorage` se mantiene**, pero ahora se valida al cargar y hay copia de seguridad en JSON. Sigue sin ser seguro ni multiusuario (ver limitaciones en `07_Informe_auditoria_v2.md`).
+
 ## Evidencias
 
 - Historial de commits: `git log` en el repositorio (cada versión con su descripción).
-- Pruebas: `tests/funcional.js` y resultados en `docs/04_Pruebas_y_auditoria.md`.
+- Pruebas: `tests/unit.test.js`, `tests/funcional.js` y resultados en `docs/04_Pruebas_y_auditoria.md`.
+- Informe de la segunda ronda: `docs/07_Informe_auditoria_v2.md`.
 - Capturas de cada pantalla usadas en la revisión visual: `docs/capturas/`.

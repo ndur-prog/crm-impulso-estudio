@@ -4,60 +4,68 @@ CRM sencillo para **Impulso Estudio**, un estudio de entrenamiento personal fict
 
 > Todos los datos son **ficticios**. Los correos usan el dominio reservado `example.com` y los teléfonos no corresponden a nadie.
 
-**URL pública:** https://crm-impulso-estudio.vercel.app
+**URL pública:** https://crm-impulso-estudio.vercel.app · **Versión:** 2 (tras una auditoría integral; la versión 1 está en la rama `version-1-estable`)
 
 ## Qué hace
 
 | Requisito de la práctica | Dónde está en el CRM |
 |---|---|
-| Guardar fichas de cliente y buscarlas | **Clientes**: tabla con búsqueda (nombre, teléfono, email, sin importar tildes), filtros por estado, entrenador y origen, y orden por columnas. Buscador global en la barra superior. |
+| Guardar fichas de cliente y buscarlas | **Clientes**: tabla con búsqueda (nombre, teléfono, email, sin importar tildes), filtros por estado, entrenador y origen, y orden por columnas. Buscador global en la barra superior, también con teclado. |
 | Registrar visitas, ventas o contactos | **Registrar actividad**: sesión (descuenta del bono), venta (bonos de 5, 10 y 20 sesiones, sesión suelta, plan nutricional), sesión de prueba, llamada, WhatsApp, email o nota. Historial en cada ficha y en **Actividad**. |
-| Mostrar qué hay que hacer | **Tareas**: pendientes agrupadas en vencidas (en rojo), hoy, próximos 7 días y más adelante; completadas. El **Panel** avisa de bonos a punto de agotarse y de clientes que no vuelven, con botón para crear la tarea. |
-| 2 o 3 indicadores | **Panel**: clientes activos, ingresos del mes en € (con comparación con el mismo periodo del mes anterior) y clientes que no vuelven. Cada uno muestra su fórmula. |
-| Al menos 20 clientes ficticios en el código | 27 clientes en `js/data.js` (16 activos, 4 que no vuelven, 5 leads, 2 bajas), con 500+ actividades y 18 tareas. |
+| Mostrar qué hay que hacer | **Tareas**: vencidas (en rojo), hoy, próximos 7 días y más adelante; posponer, editar y deshacer. **Panel**: tareas de hoy y **acciones recomendadas** (renovar bono, recuperar clientes, leads por cerrar) con el motivo de cada una. |
+| 2 o 3 indicadores | **Panel**: clientes activos, ingresos del mes en € (comparados con el mismo tramo del mes anterior) y clientes que no vuelven. Cada uno muestra su fórmula. |
+| Al menos 20 clientes ficticios en el código | 28 fichas en `js/data.js`: 20 clientes (16 activos y 4 que no vuelven), 5 leads y 3 bajas, con 787 actividades y 18 tareas. |
 
-Además: ficha con saldo del bono y gasto acumulado, enlace a WhatsApp con mensaje ya escrito, exportación a CSV (clientes y ventas para la gestoría), mapa de sistemas, diseño adaptado a móvil, confirmación antes de borrar y botón para restaurar los datos de demostración.
+Además: **embudo de leads** (Nuevo, En contacto, Prueba hecha, Ganados) con conversión a 90 días y descartes con motivo; **importar leads** del formulario web en CSV; exportar ventas para la gestoría (CSV), tareas al calendario (.ics) y la lista de marketing solo con quien acepta promociones; WhatsApp con el mensaje ya escrito; copia de seguridad en JSON; mapa de sistemas; diseño para ordenador, tablet y móvil; accesible con teclado y lector de pantalla.
 
-## Indicadores
+## Indicadores y reglas
 
 | Indicador | Fórmula | Datos de origen |
 |---|---|---|
-| Clientes activos | Clientes (sin leads ni bajas) cuya última sesión fue hace 30 días o menos. Si aún no han venido, cuenta la fecha de alta. | Actividades de tipo «sesión» |
-| Ingresos del mes | Suma de los importes de las ventas con fecha del día 1 del mes hasta hoy | Actividades de tipo «venta» |
-| Clientes que no vuelven | Clientes (sin leads ni bajas) con más de 30 días sin sesión | Actividades de tipo «sesión» |
+| Clientes activos | Clientes (sin leads ni bajas) cuya última sesión fue hace 30 días o menos. Si aún no han venido, cuenta la fecha de alta. | Actividades «sesión» |
+| Ingresos del mes | Suma de las ventas desde el día 1 del mes hasta hoy | Actividades «venta» |
+| Clientes que no vuelven | Clientes (sin leads ni bajas) con más de 30 días sin sesión | Actividades «sesión» |
 
-Activos + no vuelven = total de clientes. Nada está escrito a mano: si registras una venta, los ingresos del mes cambian al momento.
+Activos + no vuelven = total de clientes. Nada está escrito a mano: si registras una venta, los ingresos cambian al momento.
+
+Las **acciones recomendadas** y el **embudo** no usan inteligencia artificial: son reglas fijas, explicadas en [`docs/01_Negocio_y_diseno.md`](docs/01_Negocio_y_diseno.md) (apartados 1.8 y 1.9) y en la propia pantalla.
 
 ## Tecnología
 
-- **HTML, CSS y JavaScript sin librerías ni servidor.** Tres ficheros de código, nada que instalar ni compilar.
-- **Datos iniciales en el código** (`js/data.js`). Se generan con fechas relativas al día en que se abre, para que los indicadores tengan sentido abras el CRM cuando lo abras.
-- **localStorage** guarda los cambios que hagas en tu navegador. Si no has cambiado nada, cada día se regeneran los datos de demostración. El botón «Restaurar datos de demo» vuelve al estado inicial.
-- **Vercel** (plan Hobby gratuito) publica el repositorio de GitHub como web estática.
+- **HTML, CSS y JavaScript sin librerías ni servidor.** Nada que instalar ni compilar.
+- **Datos iniciales en el código**, generados con fechas relativas al día en que se abre, para que los indicadores tengan sentido cualquier día.
+- **localStorage** guarda los cambios en tu navegador. Si no has cambiado nada, la demo se regenera cada día. **No es un almacenamiento seguro ni compartido**: sirve para una demo con datos ficticios, no para datos reales.
+- **Vercel** (plan Hobby) publica el repositorio como web estática; `vercel.json` añade cabeceras de seguridad.
 
 ```
-index.html          Estructura de la página
-css/styles.css      Estilos (escritorio y móvil)
-js/data.js          Catálogos y los 27 clientes ficticios
-js/app.js           Lógica: datos, indicadores, pantallas, formularios
-docs/               Diseño, mapa de sistemas, registro de iteraciones con IA, pruebas, guion
-tests/              Pruebas automáticas (Playwright)
+index.html               Estructura de la página
+css/styles.css           Estilos (ordenador, tablet, móvil e impresión)
+fonts/                   Fuente Inter (licencia OFL), servida desde el propio sitio
+js/data.js               Catálogos y generador de las 28 fichas ficticias
+js/core.js               Reglas de negocio: indicadores, embudo, recomendaciones, validaciones, CSV, calendario
+js/app.js                Pantallas, formularios, guardado y deshacer
+ejemplos/                CSV de ejemplo del formulario web, para probar la importación
+docs/                    Diseño, mapa de sistemas, registro de IA, pruebas, guion, evaluación e informe de auditoría
+tests/                   Pruebas unitarias y funcionales, servidor local, capturas y demo del vídeo
+presentacion/            PowerPoint, PDF y el script que lo genera
+vercel.json              Cabeceras de seguridad y caché
 ```
 
 ## Probarlo en tu ordenador
 
-Basta con abrir `index.html` en el navegador. O, con un servidor local:
+Basta con abrir `index.html` en el navegador. Con un servidor local que aplica las mismas cabeceras que Vercel:
 
 ```bash
-python3 -m http.server 8000
-# abre http://localhost:8000
+node tests/servidor.js 8770
+# abre http://localhost:8770
 ```
 
-Pruebas automáticas (necesitan Node.js y Playwright):
+Pruebas:
 
 ```bash
-npx playwright install chromium
-node tests/funcional.js http://localhost:8000/ resultados.json
+node --test tests/unit.test.js                    # 25 pruebas unitarias (solo necesita Node 22)
+node tests/funcional.js http://localhost:8770/    # 49 pruebas en Chrome (necesita Playwright)
+node tests/demo_guion.js http://localhost:8770/   # la demo del vídeo, paso a paso
 ```
 
 ## Publicación en Vercel
@@ -74,3 +82,4 @@ node tests/funcional.js http://localhost:8000/ resultados.json
 - [Pruebas y auditorías](docs/04_Pruebas_y_auditoria.md)
 - [Guion del vídeo y defensa](docs/05_Guion_video_y_defensa.md)
 - [Evaluación simulada](docs/06_Evaluacion_simulada.md)
+- [Informe de auditoría integral (versión 2)](docs/07_Informe_auditoria_v2.md)

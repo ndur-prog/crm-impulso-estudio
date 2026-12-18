@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: Datos: al menos 20 clientes ficticios, con ids, teléfonos y emails únicos
+ok 1 - Datos: al menos 20 clientes ficticios, con ids, teléfonos y emails únicos
+  ---
+  duration_ms: 4.905708
+  type: 'test'
+  ...
+# Subtest: Datos: ningún registro anterior al alta ni posterior a hoy (400 fechas)
+ok 2 - Datos: ningún registro anterior al alta ni posterior a hoy (400 fechas)
+  ---
+  duration_ms: 260.092398
+  type: 'test'
+  ...
+# Subtest: Datos: el saldo de bono nunca es negativo y cada venta cuadra con su producto
+ok 3 - Datos: el saldo de bono nunca es negativo y cada venta cuadra con su producto
+  ---
+  duration_ms: 2.289598
+  type: 'test'
+  ...
+# Subtest: Datos: el historial de cada cliente empieza en su alta (máximo 10 días de diferencia)
+ok 4 - Datos: el historial de cada cliente empieza en su alta (máximo 10 días de diferencia)
+  ---
+  duration_ms: 1.019398
+  type: 'test'
+  ...
+# Subtest: Datos: la carga segura conserva íntegros los datos de demostración
+ok 5 - Datos: la carga segura conserva íntegros los datos de demostración
+  ---
+  duration_ms: 5.024601
+  type: 'test'
+  ...
+# Subtest: KPI: activos, no vuelven e ingresos coinciden con un cálculo independiente en 400 fechas
+ok 6 - KPI: activos, no vuelven e ingresos coinciden con un cálculo independiente en 400 fechas
+  ---
+  duration_ms: 487.857743
+  type: 'test'
+  ...
+# Subtest: KPI: el gráfico de 6 meses suma exactamente las ventas de esos meses
+ok 7 - KPI: el gráfico de 6 meses suma exactamente las ventas de esos meses
+  ---
+  duration_ms: 46.647715
+  type: 'test'
+  ...
+# Subtest: KPI: el día 18 de diciembre de 2026 da 16 activos, 2.610 € y 4 que no vuelven
+ok 8 - KPI: el día 18 de diciembre de 2026 da 16 activos, 2.610 € y 4 que no vuelven
+  ---
+  duration_ms: 0.805686
+  type: 'test'
+  ...
+# Subtest: Segmento: 30 días sin venir sigue activo; 31 ya "no vuelve"
+ok 9 - Segmento: 30 días sin venir sigue activo; 31 ya "no vuelve"
+  ---
+  duration_ms: 0.382522
+  type: 'test'
+  ...
+# Subtest: Embudo: etapas y conversión a 90 días con los datos de demostración
+ok 10 - Embudo: etapas y conversión a 90 días con los datos de demostración
+  ---
+  duration_ms: 1.591077
+  type: 'test'
+  ...
+# Subtest: Embudo: un lead que compra pasa a "ganados" y sube la conversión
+ok 11 - Embudo: un lead que compra pasa a "ganados" y sube la conversión
+  ---
+  duration_ms: 0.987016
+  type: 'test'
+  ...
+# Subtest: Acciones recomendadas: cumplen sus reglas y vienen ordenadas
+ok 12 - Acciones recomendadas: cumplen sus reglas y vienen ordenadas
+  ---
+  duration_ms: 30.300698
+  type: 'test'
+  ...
+# Subtest: Ritmo semanal: sesiones de las últimas 4 semanas / 4
+ok 13 - Ritmo semanal: sesiones de las últimas 4 semanas / 4
+  ---
+  duration_ms: 0.221665
+  type: 'test'
+  ...
+# Subtest: Validación de cliente
+ok 14 - Validación de cliente
+  ---
+  duration_ms: 1.260006
+  type: 'test'
+  ...
+# Subtest: Validación de actividad: fechas, importes y descripción
+ok 15 - Validación de actividad: fechas, importes y descripción
+  ---
+  duration_ms: 2.673298
+  type: 'test'
+  ...
+# Subtest: Validación de tarea: no se crean con fecha pasada, pero se puede editar una ya vencida
+ok 16 - Validación de tarea: no se crean con fecha pasada, pero se puede editar una ya vencida
+  ---
+  duration_ms: 0.62962
+  type: 'test'
+  ...
+# Subtest: Carga segura: estructuras inválidas se rechazan
+ok 17 - Carga segura: estructuras inválidas se rechazan
+  ---
+  duration_ms: 0.168807
+  type: 'test'
+  ...
+# Subtest: Carga segura: registros dañados o maliciosos se descartan sin romper nada
+ok 18 - Carga segura: registros dañados o maliciosos se descartan sin romper nada
+  ---
+  duration_ms: 0.398471
+  type: 'test'
+  ...
+# Subtest: CSV: se neutralizan fórmulas y se escapan comillas y separadores
+ok 19 - CSV: se neutralizan fórmulas y se escapan comillas y separadores
+  ---
+  duration_ms: 0.206765
+  type: 'test'
+  ...
+# Subtest: CSV: lo que se exporta se vuelve a leer igual (ida y vuelta)
+ok 20 - CSV: lo que se exporta se vuelve a leer igual (ida y vuelta)
+  ---
+  duration_ms: 0.439396
+  type: 'test'
+  ...
+# Subtest: Importar leads: el archivo de ejemplo crea 3 leads, detecta 1 duplicado y 1 fila inválida
+ok 21 - Importar leads: el archivo de ejemplo crea 3 leads, detecta 1 duplicado y 1 fila inválida
+  ---
+  duration_ms: 2.275431
+  type: 'test'
+  ...
+# Subtest: Importar leads: archivos vacíos, sin columnas o con duplicados dentro del propio archivo
+ok 22 - Importar leads: archivos vacíos, sin columnas o con duplicados dentro del propio archivo
+  ---
+  duration_ms: 1.104506
+  type: 'test'
+  ...
+# Subtest: Calendario .ics: formato válido, caracteres escapados y líneas de 75 bytes como máximo
+ok 23 - Calendario .ics: formato válido, caracteres escapados y líneas de 75 bytes como máximo
+  ---
+  duration_ms: 1.316429
+  type: 'test'
+  ...
+# Subtest: Fechas: lectura de formatos habituales y fechas imposibles
+ok 24 - Fechas: lectura de formatos habituales y fechas imposibles
+  ---
+  duration_ms: 0.162349
+  type: 'test'
+  ...
+# Subtest: Escapado HTML: el texto del usuario nunca se interpreta como código
+ok 25 - Escapado HTML: el texto del usuario nunca se interpreta como código
+  ---
+  duration_ms: 0.131087
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 961.097142
