@@ -1,0 +1,62 @@
+// Reproduce, clic a clic, la demo del guion (docs/05_Guion_video_y_defensa.md)
+// para asegurar que cada paso hace lo que dice el guion.
+// Uso: node demo_guion.js <url>
+const { chromium } = require('playwright');
+(async () => {
+  const URL = process.argv[2] || 'http://localhost:8000/';
+  const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  const log = (n, t) => console.log(`Paso ${n}: ${t}`);
+  await p.goto(URL, { waitUntil: 'networkidle' });
+  // Preparación: restaurar datos de demo
+  await p.click('.sidebar [data-action="reset-demo"]');
+  await p.click('.modal [data-ok]');
+  await p.waitForTimeout(200);
+  const k0 = await p.locator('.kpi-value').allTextContents();
+  log(1, `Panel con indicadores ${k0.join(' | ')}`);
+  log(2, `${await p.locator('.card', { hasText: 'Pendiente para hoy' }).locator('.task.overdue').count()} tareas vencidas en rojo en «Pendiente para hoy»`);
+  await p.fill('#global-search', 'marta');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  log(3, `Buscar «marta» + Enter abre: ${await p.locator('.profile-head h1').textContent()}`);
+  log(4, `Cifras de la ficha: ${(await p.locator('.stat .val').allTextContents()).map((t) => t.trim()).join(' | ')}`);
+  await p.click('[data-action="ficha-filtro"][data-f="venta"]');
+  const nv = await p.locator('.timeline .tl-item').count();
+  await p.click('[data-action="ficha-filtro"][data-f="todo"]');
+  log(5, `Filtro Ventas: ${nv} ventas; Todo de nuevo`);
+  await p.click('.alert-box [data-action="quick-task"]');
+  const desc = await p.inputValue('#f-descripcion');
+  await p.click('.modal button[type="submit"]');
+  await p.waitForTimeout(200);
+  log(6, `Tarea creada desde el aviso: «${desc}»; ahora el aviso muestra «${(await p.locator('.alert-box .tag').textContent()).trim()}»`);
+  await p.click('#nav a[href="#/clientes"]');
+  await p.click('[data-action="cli-seg"][data-seg="novuelve"]');
+  log(7, `Filtro No vuelven: ${await p.locator('#cli-results .desktop-table tbody tr').count()} clientes`);
+  await p.fill('#global-search', 'rocío');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  await p.click('.alert-box [data-action="new-activity"]');
+  const prod = await p.locator('#f-producto option:checked').textContent();
+  await p.click('.modal button[type="submit"]');
+  await p.waitForTimeout(200);
+  log(8, `Venta a Rocío (${prod}); aviso: «${(await p.locator('.toast').last().textContent()).trim()}»`);
+  await p.click('#nav a[href="#/panel"]');
+  await p.waitForTimeout(200);
+  const k1 = await p.locator('.kpi-value').allTextContents();
+  log(9, `Panel después: ${k1.join(' | ')} (antes ${k0.join(' | ')})`);
+  await p.click('#nav a[href="#/tareas"]');
+  await p.locator('.task', { hasText: 'Llamar para cerrar bono tras la sesión de prueba' }).locator('[data-action="toggle-task"]').click();
+  await p.waitForTimeout(200);
+  log(10, `Tarea de Rocío completada; aviso: «${(await p.locator('.toast').last().textContent()).trim()}»`);
+  await p.click('#nav a[href="#/sistemas"]');
+  await p.waitForTimeout(200);
+  log(11, `Sistemas: ${await p.locator('svg.sysmap').count()} mapa visible`);
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.evaluate(() => { location.hash = '#/panel'; });
+  await p.waitForTimeout(200);
+  log(12, `Tras recargar, panel: ${(await p.locator('.kpi-value').allTextContents()).join(' | ')}`);
+  console.log(errores.length ? 'ERRORES: ' + errores.join(' | ') : 'Sin errores');
+  await b.close();
+})();

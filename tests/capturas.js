@@ -1,0 +1,45 @@
+// Capturas reales del CRM para el PowerPoint y la documentación
+const { chromium } = require('playwright');
+(async () => {
+  const URL = process.argv[2] || 'http://localhost:8765/';
+  const out = process.argv[3] || '/tmp/capturas';
+  require('fs').mkdirSync(out, { recursive: true });
+  const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  const p = await ctx.newPage();
+  await p.goto(URL, { waitUntil: 'networkidle' });
+  await p.evaluate(() => localStorage.clear());
+  await p.reload({ waitUntil: 'networkidle' });
+  const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(300); };
+  await go('#/panel');
+  await p.screenshot({ path: `${out}/panel.png` });
+  await go('#/clientes');
+  await p.screenshot({ path: `${out}/clientes.png` });
+  await go('#/cliente/C01');
+  await p.screenshot({ path: `${out}/ficha.png` });
+  await go('#/tareas');
+  await p.screenshot({ path: `${out}/tareas.png` });
+  await go('#/actividad');
+  await p.screenshot({ path: `${out}/actividad.png` });
+  await go('#/sistemas');
+  await p.locator('svg.sysmap').screenshot({ path: `${out}/mapa_sistemas.png` });
+  await p.screenshot({ path: `${out}/sistemas.png`, fullPage: true });
+  await go('#/cliente/C21');
+  await p.click('.alert-box [data-action="new-activity"]');
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: `${out}/modal_venta.png` });
+  const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'es-ES' });
+  const mp = await m.newPage();
+  await mp.goto(URL + '#/panel', { waitUntil: 'networkidle' });
+  await mp.waitForTimeout(300);
+  await mp.screenshot({ path: `${out}/movil_panel.png` });
+  await mp.evaluate(() => { location.hash = '#/cliente/C05'; });
+  await mp.waitForTimeout(300);
+  await mp.screenshot({ path: `${out}/movil_ficha.png` });
+  // SVG del mapa para editar
+  await go('#/sistemas');
+  const svg = await p.locator('svg.sysmap').evaluate((e) => e.outerHTML);
+  require('fs').writeFileSync(`${out}/mapa_sistemas.svg`, svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  await b.close();
+  console.log('ok');
+})();
