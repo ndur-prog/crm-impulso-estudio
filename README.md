@@ -4,7 +4,7 @@ CRM sencillo para **Impulso Estudio**, un estudio de entrenamiento personal fict
 
 > Todos los datos son **ficticios**. Los correos usan el dominio reservado `example.com` y los teléfonos no corresponden a nadie.
 
-**URL pública:** ver la sección [Publicación](#publicación-en-vercel)
+**URL pública:** https://crm-impulso-estudio.vercel.app
 
 ## Qué hace
 
