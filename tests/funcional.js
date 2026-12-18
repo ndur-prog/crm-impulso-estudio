@@ -1,12 +1,16 @@
 // Batería de pruebas funcionales del CRM (Playwright + Chrome)
 // Uso: node funcional.js <url> <salida.json>
+// Versión 2: 30 pruebas originales (algunas adaptadas) + 22 nuevas (funciones nuevas, integración, casos extremos, accesibilidad, rendimiento)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const URL = process.argv[2] || 'http://localhost:8765/';
 const OUT = process.argv[3] || '/tmp/resultados.json';
 
 const resultados = [];
+// SOLO=P35,P41 node tests/funcional.js … repite solo esas pruebas (las demás se saltan).
+const SOLO = (process.env.SOLO || '').split(',').filter(Boolean);
 async function prueba(id, nombre, esperado, fn) {
+  if (SOLO.length && !SOLO.includes(id)) return;
   try {
     const obtenido = await fn();
     resultados.push({ id, nombre, esperado, obtenido: String(obtenido), ok: true });
@@ -30,6 +34,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   const kpis = () => page.evaluate(() => window.__crm.calcularKPIs());
   const go = async (h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(150); };
   const filas = () => page.locator('#cli-results .desktop-table tbody tr').count();
+  if (SOLO.length) await page.goto(URL, { waitUntil: 'networkidle' });
 
   await prueba('P01', 'Abrir el CRM', 'Carga sin errores y muestra el panel', async () => {
     await page.goto(URL, { waitUntil: 'networkidle' });
@@ -94,11 +99,11 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   });
 
   await prueba('P07', 'Ordenar la tabla', 'Al pulsar «Total gastado» el primero es el que más ha gastado', async () => {
-    await page.click('th[data-key="gastado"]');
+    await page.click('[data-action="cli-sort"][data-key="gastado"]');
     const primero = await page.locator('#cli-results tbody tr').first().locator('td').nth(6).textContent();
     const max = await page.evaluate(() => Math.max(...window.__crm.db.clientes.map((c) => window.__crm.stats(c.id).gastado)));
     assert(Number(primero.replace(/\D/g, '')) === max, primero + ' vs ' + max);
-    await page.click('th[data-key="nombre"]');
+    await page.click('[data-action="cli-sort"][data-key="nombre"]');
     return `Primero: ${primero.trim()} (máximo real ${max} €)`;
   });
 
@@ -265,12 +270,12 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
   await prueba('P20', 'Crear tarea rápida desde el panel', 'El botón «Crear tarea» abre la tarea ya rellena y luego indica «Tarea creada»', async () => {
     await go('#/panel');
-    const btn = page.locator('.card', { hasText: 'Bonos a punto de agotarse' }).locator('[data-action="quick-task"]').first();
+    const btn = page.locator('#oportunidades [data-action="quick-task"]').first();
     await btn.click();
     const desc = await page.inputValue('#f-descripcion');
     await page.click('.modal button[type="submit"]');
     await page.waitForTimeout(150);
-    const tags = await page.locator('.card', { hasText: 'Bonos a punto de agotarse' }).locator('.tag.green').count();
+    const tags = await page.locator('#oportunidades .tag.green').count();
     assert(desc.includes('renovación') && tags >= 1, desc);
     return `Prellenado: «${desc}»; la fila muestra «Tarea creada»`;
   });
@@ -324,7 +329,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.waitForTimeout(150);
     const despues = await page.evaluate(() => window.__crm.db.clientes.length);
     const huerf = await page.evaluate(() => window.__crm.db.actividades.filter((a) => !window.__crm.db.clientes.some((c) => c.id === a.clienteId)).length);
-    assert(txt.includes('no se puede deshacer') && sigue === 29 && despues === 28 && huerf === 0, `${sigue} ${despues} ${huerf}`);
+    assert(txt.includes('deshacerlo durante unos segundos') && sigue === 29 && despues === 28 && huerf === 0, `${sigue} ${despues} ${huerf}`);
     return 'Cancelar: siguen 29. Confirmar: 28 clientes y 0 actividades huérfanas';
   });
 
@@ -342,6 +347,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   });
 
   await prueba('P26', 'Restaurar datos de demostración', 'Pide confirmación y vuelve a los 28 clientes', async () => {
+    await page.click('.data-menu summary');
     await page.click('.sidebar [data-action="reset-demo"]');
     await page.click('.modal [data-ok]');
     await page.waitForTimeout(200);
@@ -370,7 +376,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     const mp = await m.newPage();
     await mp.goto(URL, { waitUntil: 'networkidle' });
     const res = [];
-    for (const h of ['#/panel', '#/clientes', '#/cliente/C05', '#/tareas', '#/actividad', '#/sistemas']) {
+    for (const h of ['#/panel', '#/clientes', '#/leads', '#/cliente/C05', '#/tareas', '#/actividad', '#/sistemas']) {
       await mp.evaluate((x) => { location.hash = x; }, h);
       await mp.waitForTimeout(200);
       const ov = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -380,7 +386,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     const tarjetas = await mp.evaluate(() => { location.hash = '#/clientes'; return true; }) && await mp.locator('.mobile-list .list-item').count();
     await m.close();
     assert(res.every((x) => x <= 1), 'overflow ' + res);
-    return `Desbordamiento horizontal: ${res.join(',')} px en 6 pantallas; menú ${navBottom}; clientes en ${tarjetas} tarjetas`;
+    return `Desbordamiento horizontal: ${res.join(',')} px en 7 pantallas; menú ${navBottom}; clientes en ${tarjetas} tarjetas`;
   });
 
   await prueba('P30', 'El formulario muestra solo los campos del tipo elegido', 'Sesión: sin campos de venta; Venta: con producto; seguimiento oculto hasta marcarlo', async () => {
@@ -396,6 +402,375 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.keyboard.press('Escape');
     assert(!prodSesion && prodVenta && !seguir0 && seguir1, `${prodSesion} ${prodVenta} ${seguir0} ${seguir1}`);
     return 'Sesión → producto oculto; Venta → producto visible; bloque de seguimiento aparece solo al marcar la casilla';
+  });
+
+
+  /* =====================================================================
+     VERSIÓN 2 · Funciones nuevas, integración, casos extremos, accesibilidad
+     ===================================================================== */
+  const reiniciar = async () => {
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(URL, { waitUntil: 'networkidle' });
+  };
+  const toastTxt = () => page.locator('.toast').last().textContent();
+  const pendientes = () => page.evaluate(() => window.__crm.db.tareas.filter((t) => t.estado === 'pendiente').length);
+
+  await prueba('P31', 'Embudo de leads', 'Etapas 2/1/2/7, conversión 54 %; una venta mueve al lead a «Ganados»', async () => {
+    await reiniciar();
+    await go('#/leads');
+    const n = async (id) => Number(await page.locator(`.kcol-${id} .kcount`).textContent());
+    const antes = [await n('nuevo'), await n('contacto'), await n('prueba'), await n('ganado')];
+    const conv0 = (await page.locator('.stats-strip > div').nth(1).locator('.val').textContent()).trim();
+    const tarjeta = page.locator('.kcol-prueba .kcard', { hasText: 'Rocío' });
+    await tarjeta.locator('[data-tipo="venta"]').click();
+    await page.selectOption('#f-producto', 'b10');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(200);
+    const despues = [await n('nuevo'), await n('contacto'), await n('prueba'), await n('ganado')];
+    const conv1 = (await page.locator('.stats-strip > div').nth(1).locator('.val').textContent()).trim();
+    const enGanados = await page.locator('.kcol-ganado .kcard', { hasText: 'Rocío' }).count();
+    assert(antes.join() === '2,1,2,7' && conv0 === '54 %' && despues.join() === '2,1,1,8' && conv1 === '62 %' && enGanados === 1, `${antes} ${conv0} → ${despues} ${conv1}`);
+    return `Etapas ${antes.join('/')} y conversión ${conv0} → tras la venta a Rocío: ${despues.join('/')} y ${conv1}`;
+  });
+
+  await prueba('P32', 'Acciones recomendadas', 'Pestañas con ratón y flechas; «Recuperar» = KPI no vuelven; reglas explicadas', async () => {
+    await go('#/panel');
+    const k = await kpis();
+    const nRen = await page.locator('#oportunidades .list-item').count();
+    const regla = await page.locator('#oportunidades .card-foot').textContent();
+    await page.click('#op-tab-recuperar');
+    const nRec = await page.locator('#oportunidades .list-item').count();
+    const wa = await page.locator('#oportunidades a[href^="https://wa.me/34"]').first().getAttribute('href');
+    await page.focus('#op-tab-recuperar');
+    await page.keyboard.press('ArrowRight');
+    const activa = await page.locator('#oportunidades [role="tab"][aria-selected="true"]').getAttribute('data-tab');
+    const foco = await page.evaluate(() => document.activeElement.id);
+    await page.click('#op-tab-renovar');
+    assert(nRec === k.noVuelven && nRen >= 1 && regla.includes('Cómo se elige') && wa.includes('?text=') && activa === 'leads' && foco === 'op-tab-leads', `${nRec} ${k.noVuelven} ${activa} ${foco}`);
+    return `Renovar ${nRen}, Recuperar ${nRec} (= KPI ${k.noVuelven}); flecha → pasa a «Leads por cerrar» con el foco; WhatsApp con texto prellenado`;
+  });
+
+  await prueba('P33', 'Deshacer', 'Completar y eliminar tareas se pueden deshacer con el botón o con Ctrl+Z', async () => {
+    await go('#/tareas');
+    const p0 = await pendientes();
+    await page.locator('.task [data-action="toggle-task"]').first().click();
+    await page.waitForTimeout(100);
+    const p1 = await pendientes();
+    await page.click('.toast-btn');
+    await page.waitForTimeout(100);
+    const p2 = await pendientes();
+    await page.locator('.task [data-action="delete-task"]').first().click();
+    await page.waitForTimeout(100);
+    const total1 = await page.evaluate(() => window.__crm.db.tareas.length);
+    await page.locator('h1').click();
+    await page.keyboard.press('Control+z');
+    await page.waitForTimeout(100);
+    const total2 = await page.evaluate(() => window.__crm.db.tareas.length);
+    assert(p1 === p0 - 1 && p2 === p0 && total2 === total1 + 1, `${p0} ${p1} ${p2} ${total1} ${total2}`);
+    return `Pendientes ${p0} → ${p1} → Deshacer → ${p2}; eliminar → ${total1} tareas → Ctrl+Z → ${total2}`;
+  });
+
+  await prueba('P34', 'Posponer y editar tareas', 'Una vencida pospuesta pasa a mañana; editar guarda los cambios', async () => {
+    await go('#/tareas');
+    const manana = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return window.CRMCore.toISO(d); });
+    const vencida = page.locator('.task.overdue').first();
+    const desc = (await vencida.locator('.task-desc').textContent()).trim();
+    await vencida.locator('[data-action="task-postpone"]').click();
+    await page.waitForTimeout(100);
+    const vence = await page.evaluate((d) => window.__crm.db.tareas.find((t) => t.descripcion === d).vence, desc);
+    await page.locator('.task', { hasText: desc }).locator('[data-action="task-edit"]').click();
+    await page.fill('#f-descripcion', desc + ' (editada)');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(100);
+    const editada = await page.locator('.task-desc', { hasText: '(editada)' }).count();
+    assert(vence === manana && editada === 1, `${vence} ${manana} ${editada}`);
+    return `«${desc}» vencida → ${vence} (mañana); descripción editada y visible`;
+  });
+
+  await prueba('P35', 'Importar leads desde CSV', 'El ejemplo crea 3 leads con su tarea, omite 1 duplicado y 1 fila inválida; se puede deshacer', async () => {
+    await go('#/leads');
+    const n0 = await page.evaluate(() => window.__crm.db.clientes.length);
+    const t0 = await page.evaluate(() => window.__crm.db.tareas.length);
+    await page.click('[data-action="leads-import"]');
+    await page.setInputFiles('#f-csv', require('path').join(__dirname, '..', 'ejemplos', 'leads_formulario_web.csv'));
+    await page.waitForSelector('.import-sum');
+    const resumen = await page.locator('.import-sum').textContent();
+    const errores = await page.locator('.import-errors li').allTextContents();
+    await page.click('#btn-importar');
+    await page.waitForTimeout(200);
+    const n1 = await page.evaluate(() => window.__crm.db.clientes.length);
+    const t1 = await page.evaluate(() => window.__crm.db.tareas.length);
+    const enNuevo = await page.locator('.kcol-nuevo .kcard', { hasText: 'Clara Vidal' }).count();
+    const botonesDeshacer = await page.locator('.toast-btn').count();
+    await page.locator('.toast-btn').last().click();
+    await page.waitForTimeout(150);
+    const n2 = await page.evaluate(() => window.__crm.db.clientes.length);
+    assert(n1 === n0 + 3 && t1 === t0 + 3 && enNuevo === 1 && errores.length === 2 && /duplicad|Ya existe/.test(errores.join()) && n2 === n0 && botonesDeshacer === 1, `${n0} ${n1} ${n2} ${botonesDeshacer} ${errores}`);
+    return `Vista previa: «${resumen.trim()}»; ${n0} → ${n1} fichas y ${t1 - t0} tareas; Deshacer → ${n2}`;
+  });
+
+  await prueba('P36', 'Descartar un lead', 'Sale del embudo, pasa a Baja y cierra sus tareas si se marca', async () => {
+    await go('#/leads');
+    await page.locator('.kcard', { hasText: 'Sara Lozano' }).locator('[data-action="lead-discard"]').click();
+    await page.selectOption('#f-motivo', 'No contesta');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(200);
+    const seg = await page.evaluate(() => window.__crm.segmento('C25'));
+    const pend = await page.evaluate(() => window.__crm.db.tareas.filter((t) => t.clienteId === 'C25' && t.estado === 'pendiente').length);
+    const desc = await page.locator('.list-item', { hasText: 'Sara Lozano' }).textContent();
+    assert(seg === 'baja' && pend === 0 && desc.includes('No contesta'), `${seg} ${pend}`);
+    return 'Sara Lozano → Baja, 0 tareas pendientes, aparece en «Descartados» con el motivo';
+  });
+
+  await prueba('P37', 'Exportar tareas al calendario (.ics)', 'Un evento por tarea pendiente, formato iCalendar', async () => {
+    await go('#/tareas');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="export-ics"]')]);
+    const txt = fs.readFileSync(await dl.path(), 'utf8');
+    const eventos = (txt.match(/BEGIN:VEVENT/g) || []).length;
+    const pend = await pendientes();
+    assert(txt.startsWith('BEGIN:VCALENDAR') && txt.trim().endsWith('END:VCALENDAR') && eventos === pend, `${eventos} vs ${pend}`);
+    return `${dl.suggestedFilename()}: ${eventos} eventos = ${pend} tareas pendientes`;
+  });
+
+  await prueba('P38', 'Lista de marketing (RGPD)', 'Solo exporta contactos que aceptan promociones', async () => {
+    await go('#/clientes');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="export-marketing"]')]);
+    const lineas = fs.readFileSync(await dl.path(), 'utf8').trim().split(/\r\n/).slice(1);
+    const esperados = await page.evaluate(() => window.__crm.db.clientes.filter((c) => c.consentimiento && c.estado !== 'baja' && c.email).map((c) => c.email).sort());
+    const sinPermiso = await page.evaluate(() => window.__crm.db.clientes.filter((c) => !c.consentimiento).map((c) => c.email));
+    const emails = lineas.map((l) => l.split(';')[2]).sort();
+    assert(emails.join() === esperados.join() && !emails.some((e) => sinPermiso.includes(e)), `${emails.length} vs ${esperados.length}`);
+    return `${emails.length} contactos con permiso; 0 de los ${sinPermiso.length} que no lo dieron`;
+  });
+
+  await prueba('P39', 'Copia de seguridad', 'Descargar copia, hacer cambios y restaurarla deja los datos como estaban', async () => {
+    await page.click('.data-menu summary');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"]')]);
+    const ruta = await dl.path();
+    const n0 = await page.evaluate(() => window.__crm.db.clientes.length);
+    await page.evaluate(() => { window.__crm.db.clientes.pop(); });
+    await page.click('.data-menu summary');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"]')]);
+    await chooser.setFiles(ruta);
+    await page.waitForSelector('.modal [data-ok]');
+    const msg = await page.locator('.modal').textContent();
+    await page.click('.modal [data-ok]');
+    await page.waitForTimeout(200);
+    const n1 = await page.evaluate(() => window.__crm.db.clientes.length);
+    assert(n1 === n0 && msg.includes(`${n0} fichas`), `${n0} ${n1}`);
+    return `${dl.suggestedFilename()} restaurada: ${n1} fichas (confirmación previa con el resumen)`;
+  });
+
+  await prueba('P40', 'Datos dañados en el navegador', 'JSON roto → carga la demo y avisa; registros manipulados → se ignoran sin romper la app', async () => {
+    await page.evaluate(() => localStorage.setItem('impulso-crm', '{esto no es JSON'));
+    await page.reload({ waitUntil: 'networkidle' });
+    const aviso1 = await toastTxt();
+    const copia = await page.evaluate(() => localStorage.getItem('impulso-crm-danado'));
+    const n = await page.evaluate(() => window.__crm.db.clientes.length);
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('impulso-crm'));
+      d.dirty = true;
+      d.clientes.push({ id: '"><img src=x onerror=alert(1)>', nombre: 'X', apellidos: 'Y', alta: '2026-01-01', estado: 'cliente' });
+      d.actividades.push({ id: 'AZ', clienteId: 'C01', fecha: '2026-01-01', tipo: 'venta', producto: 'b10', importe: -999, sesiones: 10 });
+      d.tareas.push({ id: 'TZ', clienteId: 'C01', descripcion: 'x', vence: 'mañana', prioridad: 'alta', estado: 'pendiente' });
+      localStorage.setItem('impulso-crm', JSON.stringify(d));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    const aviso2 = await toastTxt();
+    await go('#/clientes');
+    const n2 = await filas();
+    assert(/dañados/.test(aviso1) && copia === '{esto no es JSON' && n === 28 && /3 registros dañados/.test(aviso2) && n2 === 28 && dialogos === 0, `${aviso1} | ${aviso2} | ${n} ${n2}`);
+    return `«${aviso1.trim()}» (copia guardada aparte); después: «${aviso2.trim()}»`;
+  });
+
+  await prueba('P41', 'Casos extremos en formularios', 'Importe 0 vale; 3.001 € no; fecha anterior al alta no; tarea en el pasado no; nombre repetido sí (con otro teléfono)', async () => {
+    await reiniciar();
+    await go('#/cliente/C13');
+    await page.click('.profile-head [data-action="new-activity"]');
+    await page.selectOption('#f-tipo', 'venta');
+    await page.fill('#f-importe', '3001');
+    await page.click('.modal button[type="submit"]');
+    const errMax = await page.locator('[data-field="importe"] .err').textContent();
+    await page.fill('#f-importe', '0');
+    const alta = await page.evaluate(() => window.__crm.db.clientes.find((c) => c.id === 'C13').alta);
+    const antes = await page.evaluate((a) => { const d = window.CRMCore.parseISO(a); d.setDate(d.getDate() - 1); return window.CRMCore.toISO(d); }, alta);
+    await page.fill('#f-fecha', antes);
+    await page.click('.modal button[type="submit"]');
+    const errAlta = await page.locator('[data-field="fecha"] .err').textContent();
+    await page.fill('#f-fecha', alta);
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(150);
+    const ventaCero = await page.evaluate(() => window.__crm.db.actividades.some((a) => a.clienteId === 'C13' && a.tipo === 'venta' && a.importe === 0));
+    await page.click('.profile-head [data-action="new-task"]');
+    await page.fill('#f-descripcion', 'Prueba');
+    await page.fill('#f-vence', '2020-01-01');
+    await page.click('.modal button[type="submit"]');
+    const errTarea = await page.locator('[data-field="vence"] .err').textContent();
+    await page.keyboard.press('Escape');
+    await page.click('.topbar [data-action="new-client"]');
+    await page.fill('#f-nombre', 'Marta');
+    await page.fill('#f-apellidos', 'Sánchez Vidal');
+    await page.fill('#f-telefono', '600 999 111');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(150);
+    const martas = await page.evaluate(() => window.__crm.db.clientes.filter((c) => c.nombre === 'Marta').length);
+    const ficha = (await page.locator('.stat-row').textContent()).replace(/\u00a0/g, ' ');
+    assert(/máximo/.test(errMax) && /alta/.test(errAlta) && ventaCero && /anterior a hoy/.test(errTarea) && martas === 2 && ficha.includes('0 €'), `${errMax} | ${errAlta} | ${ventaCero} | ${errTarea} | ${martas}`);
+    return `«${errMax}» · «${errAlta}» · venta de 0 € aceptada · «${errTarea}» · 2 «Marta Sánchez» con distinto teléfono; ficha sin actividad muestra 0 € y «—»`;
+  });
+
+  await prueba('P42', 'Integración: crear cliente → panel; cambiar estado → filtros', 'Un cliente nuevo suma en activos; pasarlo a Baja lo saca de los indicadores y lo muestra en «Bajas»', async () => {
+    const k0 = await kpis();
+    await page.click('.topbar [data-action="new-client"]');
+    await page.fill('#f-nombre', 'Integración');
+    await page.fill('#f-apellidos', 'Prueba');
+    await page.fill('#f-telefono', '600 888 777');
+    await page.selectOption('#f-estado', 'cliente');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(150);
+    const k1 = await kpis();
+    await go('#/panel');
+    const panel = (await page.locator('.kpi-value').first().textContent()).trim();
+    await go('#/clientes');
+    await page.click('[data-action="cli-seg"][data-seg="baja"]');
+    const bajas0 = await filas();
+    await page.evaluate(() => { location.hash = '#/cliente/' + window.__crm.db.clientes.find((c) => c.nombre === 'Integración').id; });
+    await page.waitForTimeout(150);
+    await page.click('.profile-head [data-action="edit-client"]');
+    await page.selectOption('#f-estado', 'baja');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(150);
+    const k2 = await kpis();
+    await go('#/clientes');
+    const bajas1 = await filas();
+    await page.click('[data-action="cli-seg"][data-seg="todos"]');
+    assert(k1.totalClientes === k0.totalClientes + 1 && k1.activos === k0.activos + 1 && panel === String(k1.activos) && k2.totalClientes === k0.totalClientes && bajas1 === bajas0 + 1, `${k0.activos}/${k1.activos}/${k2.activos} bajas ${bajas0}->${bajas1}`);
+    return `Activos ${k0.activos} → ${k1.activos} (panel muestra ${panel}); al pasar a Baja: clientes ${k2.totalClientes}, Bajas ${bajas0} → ${bajas1}`;
+  });
+
+  await prueba('P43', 'Integración: un cliente de baja que vuelve a comprar se reactiva', 'Pasa de «Baja» a cliente y su venta suma en los ingresos', async () => {
+    const k0 = await kpis();
+    await go('#/cliente/C26');
+    await page.click('.profile-head [data-action="new-activity"]');
+    await page.selectOption('#f-tipo', 'venta');
+    await page.selectOption('#f-producto', 'b5');
+    await page.click('.modal button[type="submit"]');
+    await page.waitForTimeout(150);
+    const msg = await toastTxt();
+    const k1 = await kpis();
+    const estado = await page.evaluate(() => window.__crm.db.clientes.find((c) => c.id === 'C26').estado);
+    assert(estado === 'cliente' && k1.ingMes === k0.ingMes + 210 && /vuelve a ser cliente/.test(msg), `${estado} ${msg}`);
+    return `«${msg.trim()}»; ingresos ${k0.ingMes} € → ${k1.ingMes} €`;
+  });
+
+  await prueba('P44', 'Accesibilidad con teclado', 'Foco atrapado en la ventana, Escape devuelve el foco, ordenar con Enter, búsqueda como combobox', async () => {
+    await go('#/clientes');
+    const boton = page.locator('.page-head [data-action="new-client"]');
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.modal');
+    const etiqueta = await page.locator('.modal').getAttribute('aria-labelledby');
+    const inerte = await page.evaluate(() => document.querySelector('.app').hasAttribute('inert'));
+    await page.locator('.modal button[type="submit"]').focus();
+    await page.keyboard.press('Tab');
+    const dentro = await page.evaluate(() => document.querySelector('.modal').contains(document.activeElement));
+    await page.keyboard.press('Escape');
+    const vuelve = await page.evaluate(() => document.activeElement.dataset.action);
+    await page.locator('[data-action="cli-sort"][data-key="gastado"]').focus();
+    await page.keyboard.press('Enter');
+    const orden = await page.locator('th[aria-sort="descending"]').count();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-action="cli-sort"][data-key="nombre"]').click();
+    await page.fill('#global-search', 'ma');
+    const exp = await page.getAttribute('#global-search', 'aria-expanded');
+    await page.keyboard.press('ArrowDown');
+    const act = await page.getAttribute('#global-search', 'aria-activedescendant');
+    await page.keyboard.press('Escape');
+    await page.fill('#global-search', '');
+    const skip = await page.locator('a.skip-link').count();
+    assert(etiqueta === 'modal-titulo' && inerte && dentro && vuelve === 'new-client' && orden === 1 && exp === 'true' && act === 'gs-op-0' && skip === 1, `${etiqueta} ${inerte} ${dentro} ${vuelve} ${orden} ${exp} ${act}`);
+    return 'Ventana con título asociado y fondo inerte; Tab no sale; Escape devuelve el foco al botón; Enter ordena; combobox con aria-expanded y aria-activedescendant; enlace «Saltar al contenido»';
+  });
+
+  await prueba('P45', 'Atajos de teclado', '«/» busca, «N» abre nuevo cliente, «2» va a Clientes; se pueden desactivar', async () => {
+    await go('#/panel');
+    await page.locator('h1').click();
+    await page.keyboard.press('/');
+    const foco = await page.evaluate(() => document.activeElement.id);
+    await page.locator('h1').click();
+    await page.keyboard.press('n');
+    const modal = (await page.locator('#modal-titulo').textContent()).trim();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('2');
+    await page.waitForTimeout(100);
+    const ruta = await page.evaluate(() => location.hash);
+    await page.keyboard.press('?');
+    await page.uncheck('#f-atajos');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('3');
+    await page.waitForTimeout(100);
+    const sigue = await page.evaluate(() => location.hash);
+    await page.evaluate(() => localStorage.removeItem('impulso-atajos'));
+    assert(foco === 'global-search' && modal === 'Nuevo cliente' && ruta === '#/clientes' && sigue === '#/clientes', `${foco} ${modal} ${ruta} ${sigue}`);
+    return '«/» → buscador; «N» → «Nuevo cliente»; «2» → Clientes; desactivados, «3» ya no navega';
+  });
+
+  await prueba('P46', 'Tablet (900×1200)', 'Barra lateral de iconos con nombres accesibles y sin desplazamiento horizontal', async () => {
+    const t = await browser.newContext({ viewport: { width: 900, height: 1200 } });
+    const tp = await t.newPage();
+    tp.on('pageerror', (e) => errores.push(e.message));
+    await tp.goto(URL, { waitUntil: 'networkidle' });
+    const ancho = await tp.locator('.sidebar').evaluate((e) => Math.round(e.getBoundingClientRect().width));
+    const nombres = await tp.locator('.nav a').evaluateAll((as) => as.map((a) => a.textContent.trim()).join(','));
+    const res = [];
+    for (const h of ['#/panel', '#/clientes', '#/leads', '#/cliente/C05', '#/tareas', '#/actividad', '#/sistemas']) {
+      await tp.evaluate((x) => { location.hash = x; }, h);
+      await tp.waitForTimeout(150);
+      res.push(await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+    }
+    await t.close();
+    assert(ancho <= 80 && nombres.startsWith('Panel,Clientes,Leads') && res.every((x) => x <= 1), `${ancho} ${nombres} ${res}`);
+    return `Barra de ${ancho} px; nombres para lectores: ${nombres}; desbordamiento ${res.join(',')} px`;
+  });
+
+  await prueba('P47', 'Rendimiento con 10 veces más datos', '280 fichas y ~8.000 actividades: panel, clientes y embudo en menos de 300 ms', async () => {
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('impulso-crm'));
+      const base = { clientes: d.clientes.slice(), actividades: d.actividades.slice(), tareas: d.tareas.slice() };
+      for (let k = 1; k < 10; k++) {
+        const m = (id) => id + 'x' + k;
+        base.clientes.forEach((c) => d.clientes.push(Object.assign({}, c, { id: m(c.id), telefono: '6' + String(10000000 + k * 1000 + d.clientes.length).slice(-8), email: k + c.email })));
+        base.actividades.forEach((a) => d.actividades.push(Object.assign({}, a, { id: m(a.id), clienteId: m(a.clienteId) })));
+        base.tareas.forEach((t) => d.tareas.push(Object.assign({}, t, { id: m(t.id), clienteId: m(t.clienteId) })));
+      }
+      d.dirty = true;
+      localStorage.setItem('impulso-crm', JSON.stringify(d));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    const tiempos = {};
+    for (const h of ['#/panel', '#/clientes', '#/leads', '#/actividad']) {
+      tiempos[h] = await page.evaluate((x) => new Promise((ok) => {
+        const t0 = performance.now();
+        location.hash = x;
+        requestAnimationFrame(() => setTimeout(() => ok(Math.round(performance.now() - t0)), 0));
+      }), h);
+    }
+    const n = await page.evaluate(() => [window.__crm.db.clientes.length, window.__crm.db.actividades.length]);
+    await reiniciar();
+    assert(Object.values(tiempos).every((t) => t < 300), JSON.stringify(tiempos));
+    return `${n[0]} fichas y ${n[1]} actividades → ${Object.entries(tiempos).map(([h, t]) => `${h.slice(2)} ${t} ms`).join(', ')}`;
+  });
+
+  await prueba('P48', 'Primeros días del mes', 'El KPI de ingresos da contexto en vez de un porcentaje engañoso', async () => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const cp = await c.newPage();
+    await cp.clock.install({ time: new Date(2027, 0, 2, 10, 0, 0) });
+    await cp.goto(URL, { waitUntil: 'networkidle' });
+    const sub = (await cp.locator('.kpi').nth(1).locator('.kpi-sub').textContent()).trim();
+    const valor = (await cp.locator('.kpi').nth(1).locator('.kpi-value').textContent()).trim();
+    await c.close();
+    assert(/Mes recién empezado · diciembre cerró con/.test(sub), sub);
+    return `2 de enero: ${valor} · «${sub}»`;
   });
 
   await prueba('P29', 'Sin errores en consola', '0 errores durante toda la batería', async () => {

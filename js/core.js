@@ -290,7 +290,7 @@
     { id: 'nuevo', label: 'Nuevo', regla: 'Sin sesión de prueba y con 0-1 contactos' },
     { id: 'contacto', label: 'En contacto', regla: 'Sin sesión de prueba y con 2 o más contactos' },
     { id: 'prueba', label: 'Prueba hecha', regla: 'Ya ha hecho la sesión de prueba gratuita' },
-    { id: 'ganado', label: 'Ganados', regla: `Altas de los últimos ${CONFIG.VENTANA_CONVERSION} días que ya han comprado` },
+    { id: 'ganado', label: 'Ganados (90 días)', regla: `Altas de los últimos ${CONFIG.VENTANA_CONVERSION} días que ya han comprado` },
   ];
   function etapaLead(s) {
     if (s.prueba) return 'prueba';
@@ -533,15 +533,24 @@
   function escICS(s) {
     return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   }
+  /* Las líneas de un .ics no deben pasar de 75 bytes: se parten con "CRLF + espacio" */
   function plegar(linea) {
-    const out = [];
-    let resto = linea;
-    while (resto.length > 74) {
-      out.push(resto.slice(0, 74));
-      resto = ' ' + resto.slice(74);
+    const bytes = (ch) => { const c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; };
+    const trozos = [];
+    let actual = '';
+    let n = 0;
+    for (const ch of linea) {
+      const b = bytes(ch);
+      if (n + b > 75) {
+        trozos.push(actual);
+        actual = ' ';
+        n = 1;
+      }
+      actual += ch;
+      n += b;
     }
-    out.push(resto);
-    return out.join('\r\n');
+    trozos.push(actual);
+    return trozos.join('\r\n');
   }
   function generarICS(tareas, db, sello) {
     const compacta = (iso) => iso.replace(/-/g, '');

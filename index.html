@@ -7,15 +7,14 @@
   <meta name="description" content="CRM de demostración para un estudio de entrenamiento personal. Datos 100 % ficticios." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M9 22l5-12 4 8 2-4 3 8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#view">Saltar al contenido</a>
   <div class="app">
     <aside class="sidebar" aria-label="Navegación principal">
-      <a class="brand" href="#/panel" aria-label="Impulso Estudio, ir al panel">
+      <a class="brand" href="#/panel" title="Ir al panel">
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" /><path d="M9 22l5-12 4 8 2-4 3 8" /></svg>
         </span>
@@ -25,11 +24,17 @@
       <div class="sidebar-foot">
         <div class="demo-note">
           <strong>Modo demostración</strong>
-          <span>Datos ficticios. Tus cambios se guardan en este navegador.</span>
+          <span>Datos ficticios. Los cambios se guardan solo en este navegador.</span>
         </div>
-        <button class="btn btn-ghost btn-sm btn-block" data-action="reset-demo" type="button">
-          <span data-icon="rotate"></span>Restaurar datos de demo
-        </button>
+        <details class="data-menu">
+          <summary class="btn btn-ghost btn-sm btn-block"><span data-icon="database"></span><span class="lbl">Datos y copias</span></summary>
+          <div class="data-menu-list">
+            <button class="btn btn-ghost btn-sm btn-block" data-action="backup-export" type="button"><span data-icon="download"></span><span class="lbl">Descargar copia (JSON)</span></button>
+            <button class="btn btn-ghost btn-sm btn-block" data-action="backup-import" type="button"><span data-icon="upload"></span><span class="lbl">Restaurar una copia</span></button>
+            <button class="btn btn-ghost btn-sm btn-block" data-action="reset-demo" type="button"><span data-icon="rotate"></span><span class="lbl">Restaurar datos de demo</span></button>
+          </div>
+        </details>
+        <button class="shortcut-hint" type="button" data-action="shortcuts"><kbd>?</kbd><span class="lbl">Atajos de teclado</span></button>
       </div>
     </aside>
 
@@ -37,12 +42,13 @@
       <header class="topbar">
         <div class="search-global">
           <span class="search-icon" data-icon="search"></span>
-          <input id="global-search" type="search" placeholder="Buscar cliente por nombre, teléfono o email…" autocomplete="off" aria-label="Buscar cliente" />
-          <div class="search-results" id="global-results" role="listbox" hidden></div>
+          <input id="global-search" type="search" placeholder="Buscar cliente por nombre, teléfono o email…" autocomplete="off" aria-label="Buscar cliente"
+            role="combobox" aria-expanded="false" aria-controls="global-results" aria-autocomplete="list" />
+          <div class="search-results" id="global-results" role="listbox" aria-label="Resultados de la búsqueda" hidden></div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-secondary" type="button" data-action="new-activity"><span data-icon="plus"></span><span class="hide-sm">Registrar actividad</span></button>
-          <button class="btn btn-primary" type="button" data-action="new-client"><span data-icon="user-plus"></span><span class="hide-sm">Nuevo cliente</span></button>
+          <button class="btn btn-secondary" type="button" data-action="new-activity" aria-label="Registrar actividad" title="Registrar actividad (A)"><span data-icon="plus"></span><span class="hide-sm">Registrar actividad</span></button>
+          <button class="btn btn-primary" type="button" data-action="new-client" aria-label="Nuevo cliente" title="Nuevo cliente (N)"><span data-icon="user-plus"></span><span class="hide-sm">Nuevo cliente</span></button>
         </div>
       </header>
       <main id="view" class="view" tabindex="-1"></main>
@@ -51,10 +57,11 @@
 
   <div id="modal-root"></div>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <input type="file" id="file-input" accept=".csv,.json,text/csv,application/json" hidden />
 
   <noscript><p style="padding:2rem">Este CRM necesita JavaScript activado.</p></noscript>
-  <script src="js/data.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
