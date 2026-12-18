@@ -131,10 +131,12 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 | Versión 2, ordenador (Lighthouse local) | 100 | 100 | 100 | 100 | 0,2 s | 0,4 s | 0 ms |
 | Versión 2.1, panel, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,6 s | 10 ms |
 | Versión 2.1, ficha de un lead, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,7 s | 0 ms |
-| **Web publicada, móvil (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 1,1 s | 1,1 s | 0 ms |
-| **Web publicada, ordenador (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 0,2 s | 0,4 s | 0 ms |
+| Web publicada v2, móvil (PageSpeed Insights) | 100 | 100 | 100 | 100 | 1,1 s | 1,1 s | 0 ms |
+| Web publicada v2, ordenador (PageSpeed Insights) | 100 | 100 | 100 | 100 | 0,2 s | 0,4 s | 0 ms |
+| **Web publicada v2.1, móvil (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 1,1 s | 1,1 s | 0 ms |
+| **Web publicada v2.1, ordenador (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 0,3 s | 0,3 s | 0 ms |
 
-PageSpeed Insights (Lighthouse 13.8, 18 dic 2026, 12:17 CET): [informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/8l8m0ivgjgu79yl3bxceed?form_factor=mobile). Las cifras de Lighthouse cambian algo entre ejecuciones. Sugerencias que quedan y por qué no se aplican: minificar JavaScript (ahorraría unos 9 KB, pero el código debe poder leerse en la evaluación) y «JavaScript sin usar» (cada pantalla usa solo una parte de `app.js`; dividirlo exigiría un empaquetador).
+PageSpeed Insights (Lighthouse 13.8, 18 dic 2026): versión 2 a las 12:17 CET ([informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/8l8m0ivgjgu79yl3bxceed?form_factor=mobile)) y versión 2.1 a las 20:26 CET ([informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/w5tyijyzzh8ca7zdzv64tu?form_factor=mobile)). Los informes de PageSpeed caducan al cabo de unas semanas. Las cifras de Lighthouse cambian algo entre ejecuciones. Sugerencias que quedan y por qué no se aplican: minificar JavaScript (ahorraría unos 9 KB, pero el código debe poder leerse en la evaluación) y «JavaScript sin usar» (cada pantalla usa solo una parte de `app.js`; dividirlo exigiría un empaquetador).
 
 **Con muchos más datos (P47, diez veces la demo):** {p47}. Varía unos milisegundos entre ejecuciones.
 
@@ -157,6 +159,23 @@ Desde el navegador de la app de Claude, sobre https://crm-impulso-estudio.vercel
 | Datos de la v1 en un navegador que ya la había abierto | Detectado aquí y corregido (iteración 23, prueba P49) |
 
 Al terminar se restauraron los datos de demostración en ese navegador.
+
+**Versión 2.1** (18 dic 2026, después de publicarla), en el mismo navegador y con la ventana a 902 px de ancho:
+
+| Comprobación | Resultado |
+|---|---|
+| Los archivos publicados son los del repositorio | `index.html`, `data.js`, `core.js`, `app.js` y `styles.css` con el mismo SHA-256 que en local |
+| Ficha 360 | Marta: resumen «Cliente desde el 1 jun: 48 sesiones y 2070 €…», próxima acción «Ofrecer la renovación del bono» y saldo «2 de 10 · bono del 18 nov» |
+| «Registrar actividad» desde una ficha | Se abre con el cliente ya elegido |
+| Duplicados al escribir | «marta sanchez» → aviso amarillo con su ficha; su teléfono escrito con guiones → aviso rojo; «Abrir ficha de Marta» cierra el formulario y abre la ficha |
+| Próxima acción de un lead | Rocío: «Hecha» → pasa a «Cerrar la venta del primer bono»; «Deshacer» devuelve la tarea |
+| Tareas por entrenador/a | Laura 6 + Dani 6 = 12 pendientes |
+| Tabla de clientes a 902 px | 6 columnas visibles, 0 px ocultos con desplazamiento lateral |
+| Acciones recomendadas | 5 filas y «Ver 3 más» → 8 |
+| Indicadores | 16 · 2610 € · 4, sin cambios respecto a la versión 2 |
+| Errores en consola | Ninguno |
+
+Al terminar se restauraron otra vez los datos de demostración.
 
 ## 4.7 Auditorías de la versión 2
 

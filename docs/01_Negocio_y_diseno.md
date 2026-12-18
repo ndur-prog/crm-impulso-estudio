@@ -34,7 +34,7 @@ Puntuación de 1 (poco) a 5 (mucho) en los criterios que más pesan en la práct
 
 | Campo | Para qué sirve |
 |---|---|
-| Nombre y apellidos, teléfono, email | Contacto (teléfono obligatorio y único; email opcional y único) |
+| Nombre y apellidos, teléfono, email | Contacto (teléfono obligatorio y único; email opcional y único). Desde la versión 2.1, el formulario avisa **mientras se escribe** si el teléfono o el email ya son de otra ficha (no deja guardar) o si ya hay alguien con el mismo nombre y primer apellido (solo avisa), con un botón para abrir esa ficha |
 | Estado: lead / cliente / baja | Lead = interesado que aún no ha comprado. Pasa a cliente solo al registrar su primera venta. |
 | Objetivo | Personaliza el entrenamiento y la conversación comercial |
 | Entrenador/a | Reparte la cartera y los seguimientos |
@@ -45,6 +45,13 @@ Puntuación de 1 (poco) a 5 (mucho) en los criterios que más pesan en la práct
 | **Calculado:** saldo del bono, total gastado, última sesión, último contacto, próximo seguimiento, «activo / no vuelve» | Sale de las actividades y tareas; no se escribe a mano |
 
 Se descartaron a propósito la fecha de nacimiento, el DNI y la dirección: no aportan nada a la gestión comercial y serían datos personales innecesarios.
+
+**Cabecera de la ficha (versión 2.1, «ficha 360»).** Para saber en menos de cinco segundos quién es, qué ha comprado y qué toca hacer, la ficha empieza con dos recuadros:
+
+- **Resumen** (etiquetado «automático, sin IA»): una frase hecha con plantillas y los datos de la ficha. Por ejemplo: «Cliente desde el 1 jun: 48 sesiones y 2070 € en total. Entrena 1,8 veces por semana con Laura; última sesión hace 3 días. Le quedan 2 sesiones: a su ritmo, para unos 8 días». Con los mismos datos sale siempre el mismo texto (`resumenCliente()` en `core.js`).
+- **Próxima acción**: la tarea pendiente que vence antes, con los botones «Hecha» y «Posponer»; si no hay ninguna, lo que dicen las mismas reglas de «Acciones recomendadas» (ver 1.9), con su motivo y sus botones (WhatsApp con el mensaje escrito, crear la tarea, registrar la venta o descartar el lead). Sustituye al recuadro de aviso de la versión 2, sin perder ninguno de sus botones (`proximaAccion()` en `core.js`).
+
+El saldo del bono se explica con la **última compra** («2 de 10 · bono del 18 nov») y no con el total histórico («2 de 50 compradas», que confundía en la prueba de uso). En pantallas de una columna, las tareas y los datos del cliente van antes que el historial.
 
 ## 1.4 Actividades
 
@@ -65,6 +72,8 @@ Al registrar cualquier actividad se puede marcar **«Programar un seguimiento»*
 Cliente, tipo (llamada, WhatsApp, renovación de bono, seguimiento de lead, recuperar cliente, revisión de objetivos), descripción, fecha límite, prioridad (alta, media, baja) y estado (pendiente o hecha, con fecha de cierre). Las vencidas se ven en rojo y arriba del todo.
 
 En la versión 2 las tareas se pueden **posponer un día** con un clic, **editar** y **deshacer** (completar o borrar por error se revierte durante unos segundos con el botón «Deshacer» o Ctrl+Z). Las pendientes se exportan a un archivo **.ics** para Google Calendar u Outlook. El panel propone tareas desde las «Acciones recomendadas» con un clic.
+
+En la versión 2.1 la lista de tareas se puede filtrar también **por entrenador/a** (las tareas de los clientes de Laura o de Dani), y «Registrar actividad» y «Nueva tarea» (botón superior y teclas A y T) traen ya elegido el cliente si hay una ficha abierta. Cada casilla y botón de tarea tiene un nombre propio para lectores de pantalla («Marcar como hecha: Llamar a Rocío…») en lugar de doce botones iguales.
 
 ## 1.6 Indicadores
 
@@ -135,4 +144,20 @@ Un lead se **descarta** con un motivo (precio, horario, no contesta, eligió otr
 | Recuperar | Clientes que no vuelven (más de 30 días sin sesión) | Primero quien más ha gastado en el estudio |
 | Leads por cerrar | Leads que ya hicieron la prueba o que llevan 7 días o más sin contacto | Primero los que hicieron la prueba |
 
-Desde cada fila se puede crear la tarea con un clic o abrir WhatsApp con el mensaje ya escrito (enlace `wa.me`: una persona lo revisa y lo envía; el CRM no envía nada solo). Los umbrales (30 días, 2 sesiones, 7 días, 90 días) están juntos en `CONFIG`, al principio de `core.js`.
+Cada pestaña muestra las 5 primeras filas y un botón «Ver N más» (versión 2.1), para que el panel no se haga largo. Desde cada fila se puede crear la tarea con un clic o abrir WhatsApp con el mensaje ya escrito (enlace `wa.me`: una persona lo revisa y lo envía; el CRM no envía nada solo). Los umbrales (30 días, 2 sesiones, 7 días, 90 días) están juntos en `CONFIG`, al principio de `core.js`.
+
+## 1.10 Próxima acción de la ficha (versión 2.1)
+
+Mismas reglas y umbrales que 1.9, aplicadas a una sola ficha. Si el cliente tiene tareas pendientes, manda la que vence antes; si no:
+
+| Situación | Próxima acción | Motivo que se muestra |
+|---|---|---|
+| Lead que ya hizo la prueba | Cerrar la venta del primer bono | Cuándo hizo la prueba |
+| Lead con 7 días o más sin contacto | Retomar el contacto | Días sin contacto |
+| Otro lead | Proponer la sesión de prueba gratuita | Es el siguiente paso del embudo |
+| Cliente activo con 2 sesiones o menos | Ofrecer la renovación del bono | Sesiones que le quedan y días que le durarán a su ritmo |
+| Cliente con más de 30 días sin venir | Contactar para que vuelva | Días sin venir |
+| Cliente activo con bono suficiente | Nada urgente | Sesiones que le quedan |
+| Baja | Nada pendiente | Si vuelve, al registrar su compra se reactiva |
+
+Una prueba unitaria comprueba en 400 fechas que la ficha y el panel nunca se contradicen: quien sale en «Renovar bono» tiene como próxima acción renovar, y así con cada pestaña (U27).

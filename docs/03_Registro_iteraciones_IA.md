@@ -65,9 +65,42 @@ Tras publicar la versión 1, Beatriz pidió una **auditoría integral y exigente
 - **Sin `package.json`.** Las pruebas no necesitan instalar nada del proyecto y así Vercel sigue publicando la carpeta tal cual, sin paso de compilación.
 - **`localStorage` se mantiene**, pero ahora se valida al cargar y hay copia de seguridad en JSON. Sigue sin ser seguro ni multiusuario (ver limitaciones en `07_Informe_auditoria_v2.md`).
 
+## Tercera ronda: prueba de uso y contraste con otra fuente (versión 2.1)
+
+Con la versión 2 publicada, Beatriz dirigió una ronda distinta: **no aceptar que el CRM está bien porque lo diga la IA que lo ha hecho**. Lo hizo en dos pasos:
+
+1. Pidió a la IA que abriera el CRM publicado en su propio navegador y **lo usara a fondo como una persona** (buscar, abrir fichas, registrar, completar tareas, deshacer, cambiar el tamaño de la ventana) antes de tocar nada.
+2. Buscó por su cuenta, con **Perplexity**, qué valoran las webs especializadas en los CRM más usados (Salesforce, HubSpot, Dynamics, Zoho, Pipedrive, monday, Freshsales, Odoo…) y pegó el informe para que la IA comparara el CRM con esas buenas prácticas y decidiera qué tenía sentido para un estudio de dos entrenadores.
+
+La comparación completa, punto por punto, está en `08_Comparacion_buenas_practicas.md`.
+
+| # | Etapa | Problema detectado | Cómo se detectó | Corrección | Resultado |
+|---|---|---|---|---|---|
+| 25 | Ficha | El saldo decía «2 de 50 compradas»: 50 era el total de toda su historia, no su bono actual | Prueba de uso | Explicarlo con la última compra | «2 de 10 · bono del 18 nov» |
+| 26 | Ficha | En portátil y tableta lo que toca hacer (tareas) quedaba debajo de 12 registros de historial, y el último contacto al final de la página | Prueba de uso a 900 px | **Ficha 360**: resumen de la relación y «Próxima acción» arriba (idea del informe: saber quién es y qué toca en menos de 5 s) | Resumen con plantillas, etiquetado «sin IA»; la próxima acción usa las mismas reglas que el panel (U27) |
+| 27 | Clientes | A 900-1366 px la tabla medía 1086 px y escondía «Total gastado» y «Próximo seguimiento» con scroll lateral | Prueba de uso y medición de anchos | Ocultar primero Objetivo y Entrenador según el ancho disponible. **Primer intento falló**: a 1366 px aún sobraban 18 px; se ajustó el corte midiendo | 0 px ocultos a 902, 1024, 1280 y 1366 px (P55) |
+| 28 | Formularios | «Registrar actividad» de la barra superior, con una ficha abierta, obligaba a buscar otra vez al cliente | Prueba de uso | Traer el cliente ya elegido (botón y teclas A y T) | P51 |
+| 29 | Duplicados | El teléfono repetido solo se detectaba al pulsar «Crear» y sin decir de quién era | Prueba de uso + informe (detección proactiva) | Aviso mientras se escribe, con botón para abrir la ficha existente; el nombre igual solo avisa | P52, U29 |
+| 30 | Tareas | No se podían ver las tareas de los clientes de cada entrenador | Prueba de uso | Filtro por entrenador/a | P53 (6 + 6 = 12) |
+| 31 | Accesibilidad | Doce casillas se llamaban igual, «Marcar como hecha», para un lector de pantalla | Revisión del árbol de accesibilidad | Nombre con la tarea: «Marcar como hecha: Llamar a…» | P54: 48 botones, 48 nombres distintos |
+| 32 | Panel | «Renovar bono» listaba 8 filas seguidas | Prueba de uso | 5 filas y «Ver 3 más» | P56 |
+| 33 | Ficha 360 | **La prueba unitaria nueva encontró un error del propio resumen**: un lead descartado salía como «Fue cliente desde…: 0 sesiones y 0 €… última sesión —» | Prueba U26 (falló) | Frase propia para leads descartados y fichas sin registros | U26 recorre 28 fichas en 400 fechas y 3 fichas vacías |
+| 34 | Ficha 360 | El resumen decía «Cliente desde el 11 jun» (primera compra) y la cifra de al lado «1 jun» (alta) | Revisión de capturas | Usar la misma fecha en los dos sitios | Corregido |
+| 35 | Accesibilidad | Lighthouse bajó de 100 en la ficha: el botón «Mañana» se anunciaba como «Posponer un día» | Lighthouse | El texto visible pasa a «Posponer» | 100 de nuevo |
+
+**Lo que el informe proponía y no se hizo, y por qué** (detalle en el documento 08):
+
+- **Campana de notificaciones:** repetiría el contador rojo de Tareas y la tarjeta «Pendiente para hoy».
+- **Calendario propio:** las tareas ya se exportan a Google Calendar u Outlook (.ics); un calendario interno duplicaría la agenda real del estudio.
+- **Presupuestos y facturas:** los bonos tienen precio fijo y la facturación la lleva la gestoría (está en el mapa de sistemas).
+- **IA generativa (resúmenes o mensajes con un modelo de lenguaje):** el propio informe recomienda empezar por plantillas y reglas; además, sin servidor la clave de una API quedaría a la vista en el navegador. Se hizo el resumen con plantillas y se dice en pantalla.
+- **Vistas guardadas y columnas configurables:** con 28 fichas, la búsqueda y los filtros bastan.
+- **Fusionar duplicados:** el CRM no deja crearlos (teléfono único), así que no hay nada que fusionar. Haría falta si en el futuro se importan contactos de varias fuentes.
+
 ## Evidencias
 
 - Historial de commits: `git log` en el repositorio (cada versión con su descripción).
 - Pruebas: `tests/unit.test.js`, `tests/funcional.js` y resultados en `docs/04_Pruebas_y_auditoria.md`.
 - Informe de la segunda ronda: `docs/07_Informe_auditoria_v2.md`.
+- Comparación con las buenas prácticas de CRM (tercera ronda): `docs/08_Comparacion_buenas_practicas.md`.
 - Capturas de cada pantalla usadas en la revisión visual: `docs/capturas/`.

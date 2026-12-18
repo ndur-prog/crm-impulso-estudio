@@ -6,8 +6,8 @@ Todas las cifras de este documento salen de ejecuciones reales (resultados en `t
 
 | Tipo | Herramienta | Resultado (18 dic 2026) |
 |---|---|---|
-| Pruebas unitarias de la lógica (indicadores, embudo, validaciones, CSV, calendario, carga segura) | `node --test tests/unit.test.js` (Node 22, sin dependencias) | **25/25 superadas** |
-| Pruebas funcionales, de integración, casos extremos, accesibilidad, compatibilidad y rendimiento | `tests/funcional.js` (Playwright + Google Chrome), servidor local con las mismas cabeceras que Vercel (`tests/servidor.js`) | **49/49 superadas** |
+| Pruebas unitarias de la lógica (indicadores, embudo, ficha 360, duplicados, validaciones, CSV, calendario, carga segura) | `node --test tests/unit.test.js` (Node 22, sin dependencias) | **29/29 superadas** |
+| Pruebas funcionales, de integración, casos extremos, accesibilidad, compatibilidad y rendimiento | `tests/funcional.js` (Playwright + Google Chrome), servidor local con las mismas cabeceras que Vercel (`tests/servidor.js`) | **56/56 superadas** |
 | Demo del vídeo reproducida clic a clic | `tests/demo_guion.js` | 9 pasos, cifras iguales a las del guion, 0 errores |
 | Web publicada | Navegador de la app de Claude sobre https://crm-impulso-estudio.vercel.app | Ver 4.6 |
 | Rendimiento, accesibilidad, buenas prácticas y SEO | Lighthouse 12.8 (local) y PageSpeed Insights (web publicada) | 100 en las cuatro categorías, móvil y ordenador. Ver 4.5 |
@@ -43,14 +43,18 @@ Comprueban la lógica de `js/core.js` sin navegador. Las de datos e indicadores 
 | U23 | Calendario .ics: formato válido, caracteres escapados y líneas de 75 bytes como máximo | ✅ |
 | U24 | Fechas: lectura de formatos habituales y fechas imposibles | ✅ |
 | U25 | Escapado HTML: el texto del usuario nunca se interpreta como código | ✅ |
+| U26 | Ficha 360: resumen y próxima acción salen en todas las fichas, sin huecos (400 fechas) | ✅ |
+| U27 | Ficha 360: la próxima acción es la tarea que vence antes y, si no hay, la misma regla que «Acciones recomendadas» | ✅ |
+| U28 | Ficha 360: el saldo se explica con el último bono comprado, no con el total histórico | ✅ |
+| U29 | Duplicados: teléfono con otro formato, email en mayúsculas y mismo nombre y primer apellido | ✅ |
 
 ## 4.3 Batería funcional y de integración
 
-Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formularios y comprueba el resultado, igual que una persona. Las pruebas P01 a P30 vienen de la versión 1 (adaptadas a la nueva interfaz); P31 a P49 se añadieron en la auditoría.
+Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formularios y comprueba el resultado, igual que una persona. Las pruebas P01 a P30 vienen de la versión 1 (adaptadas a la nueva interfaz); P31 a P49 se añadieron en la auditoría y P50 a P56 en la ronda de usabilidad de la versión 2.1 (prueba de uso en el navegador y comparación con el informe de buenas prácticas de CRM).
 
 | ID | Tipo | Prueba | Resultado esperado | Resultado obtenido | ✓ |
 |---|---|---|---|---|:-:|
-| P01 | Funcional | Abrir el CRM | Carga sin errores y muestra el panel | Panel cargado («Buenos días, Laura»), 3 indicadores, 0 errores en consola | ✅ |
+| P01 | Funcional | Abrir el CRM | Carga sin errores y muestra el panel | Panel cargado («Buenas tardes, Laura»), 3 indicadores, 0 errores en consola | ✅ |
 | P02 | Funcional | Consultar clientes | Aparecen al menos 20 | 28 clientes en la tabla | ✅ |
 | P03 | Funcional | Buscar un cliente por nombre | Devuelve solo los que coinciden | «marta» → 1 resultado: Marta Sánchez Vidal | ✅ |
 | P04 | Funcional | Buscar sin tildes y por teléfono | Encuentra «Óscar» escribiendo «oscar» y a Marta por «611 204» | «oscar» → Óscar Guerrero; «611 204» → Marta Sánchez | ✅ |
@@ -81,7 +85,7 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 | P29 | Regresión | Sin errores en consola | 0 errores durante toda la batería | 0 errores | ✅ |
 | P30 | Regresión | El formulario muestra solo los campos del tipo elegido | Sesión: sin campos de venta; Venta: con producto; seguimiento oculto hasta marcarlo | Sesión → producto oculto; Venta → producto visible; bloque de seguimiento aparece solo al marcar la casilla | ✅ |
 | P31 | Integración | Embudo de leads | Etapas 2/1/2/7, conversión 54 %; una venta mueve al lead a «Ganados» | Etapas 2/1/2/7 y conversión 54 % → tras la venta a Rocío: 2/1/1/8 y 62 % | ✅ |
-| P32 | Funcional | Acciones recomendadas | Pestañas con ratón y flechas; «Recuperar» = KPI no vuelven; reglas explicadas | Renovar 8, Recuperar 4 (= KPI 4); flecha → pasa a «Leads por cerrar» con el foco; WhatsApp con texto prellenado | ✅ |
+| P32 | Funcional | Acciones recomendadas | Pestañas con ratón y flechas; «Recuperar» = KPI no vuelven; reglas explicadas | Renovar 5, Recuperar 4 (= KPI 4); flecha → pasa a «Leads por cerrar» con el foco; WhatsApp con texto prellenado | ✅ |
 | P33 | Funcional | Deshacer | Completar y eliminar tareas se pueden deshacer con el botón o con Ctrl+Z | Pendientes 12 → 11 → Deshacer → 12; eliminar → 17 tareas → Ctrl+Z → 18 | ✅ |
 | P34 | Funcional | Posponer y editar tareas | Una vencida pospuesta pasa a mañana; editar guarda los cambios | «Último intento de contacto por teléfono» vencida → 2026-12-19 (mañana); descripción editada y visible | ✅ |
 | P35 | Integración | Importar leads desde CSV | El ejemplo crea 3 leads con su tarea, omite 1 duplicado y 1 fila inválida; se puede deshacer | Vista previa: «leads_formulario_web.csv: 5 filas · 3 leads nuevos · 2 filas omitidas»; 28 → 31 fichas y 3 tareas; Deshacer → 28 | ✅ |
@@ -96,9 +100,16 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 | P44 | Accesibilidad | Accesibilidad con teclado | Foco atrapado en la ventana, Escape devuelve el foco, ordenar con Enter, búsqueda como combobox | Ventana con título asociado y fondo inerte; Tab no sale; Escape devuelve el foco al botón; Enter ordena; combobox con aria-expanded y aria-activedescendant; enlace «Saltar al contenido» | ✅ |
 | P45 | Accesibilidad | Atajos de teclado | «/» busca, «N» abre nuevo cliente, «2» va a Clientes; se pueden desactivar | «/» → buscador; «N» → «Nuevo cliente»; «2» → Clientes; desactivados, «3» ya no navega | ✅ |
 | P46 | Compatibilidad | Tablet (900×1200) | Barra lateral de iconos con nombres accesibles y sin desplazamiento horizontal | Barra de 76 px; nombres para lectores: Panel,Clientes,Leads,Tareas7,Actividad,Sistemas; desbordamiento 0,0,0,0,0,0,0 px | ✅ |
-| P47 | Rendimiento | Rendimiento con 10 veces más datos | 280 fichas y ~8.000 actividades: panel, clientes y embudo en menos de 300 ms | 300 fichas y 7890 actividades → panel 19 ms, clientes 18 ms, leads 35 ms, actividad 8 ms | ✅ |
+| P47 | Rendimiento | Rendimiento con 10 veces más datos | 280 fichas y ~8.000 actividades: panel, clientes y embudo en menos de 300 ms | 300 fichas y 7890 actividades → panel 11 ms, clientes 56 ms, leads 29 ms, actividad 23 ms | ✅ |
 | P48 | Caso extremo | Primeros días del mes | El KPI de ingresos da contexto en vez de un porcentaje engañoso | 2 de enero: 60 € · «Mes recién empezado · diciembre cerró con 4770 €» | ✅ |
 | P49 | Regresión | Datos guardados por la versión anterior | La demo sin tocar de la v1 se sustituye por la actual; si la v1 tenía cambios del usuario, se conservan | Demo v1 sin tocar (27 fichas) → se carga la v2 con 28; v1 con cambios del usuario → se conservan sus 27 fichas | ✅ |
+| P50 | Funcional | Ficha 360: resumen y próxima acción | Arriba de la ficha: frase con los datos (sin IA) y la próxima acción con sus botones | Marta: «Cliente desde el 1 jun: 48 sesiones y 2070 € en total. Entre…» · próxima acción «Ofrecer la renovación del bono» · saldo «2 de 10 · bono del 18 nov». Rocío: tarea de hoy → «Hecha» → pasa a la regla «Cerrar la venta del primer bono» → Deshacer | ✅ |
+| P51 | Funcional | Registrar actividad y nueva tarea desde una ficha abierta | El botón superior y las teclas A y T traen el cliente ya elegido; fuera de una ficha, no | Desde la ficha C05: actividad y tarea con C05 elegido; desde el panel, sin elegir | ✅ |
+| P52 | Caso extremo | Duplicados mientras se escribe | Avisa antes de guardar: teléfono o email repetido bloquea y enlaza la ficha; nombre igual solo avisa | Al escribir «marta sanchez»: aviso amarillo; con su teléfono en otro formato: aviso rojo; «Abrir ficha de Marta» cierra el formulario y abre #/cliente/C01 | ✅ |
+| P53 | Funcional | Tareas por entrenador/a | El filtro deja solo las tareas de los clientes de cada entrenador y suma el total | Laura 6 + Dani 6 = 12 tareas pendientes | ✅ |
+| P54 | Accesibilidad | Botones con nombre propio para lectores de pantalla | Cada casilla y cada botón de tarea dice qué tarea es (sin nombres repetidos) | 48 botones, 48 nombres distintos (p. ej. «Marcar como hecha: Último intento de contacto por teléfono») | ✅ |
+| P55 | Compatibilidad | Tabla de clientes en portátil y tableta | Sin scroll lateral escondido: siempre se ven «Total gastado» y «Próximo seguimiento» | 902 px: 6 columnas · 1024 px: 6 columnas · 1280 px: 6 columnas · 1366 px: 7 columnas (0 px ocultos) | ✅ |
+| P56 | Funcional | Acciones recomendadas: lista corta | Muestra 5 por pestaña y «Ver N más» enseña el resto | Renovar: 5 visibles de 8; «Ver más» → 8 y el foco va a la 6.ª fila («Elena Romero Prieto») | ✅ |
 
 ### Integración pedida en la auditoría
 
@@ -117,8 +128,9 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 |---|---|---|
 | Campos vacíos | P08 | No guarda y marca en rojo los obligatorios |
 | Valores erróneos (teléfono corto, email mal escrito) | P08, U14 | Rechazados con un mensaje junto al campo |
-| Teléfono o email duplicado | P08, U14 | Rechazado: el teléfono identifica al cliente |
-| Nombre repetido con otro teléfono | P41 | Permitido: dos personas pueden llamarse igual |
+| Teléfono o email duplicado | P08, P52, U14, U29 | Avisado mientras se escribe (aunque el teléfono lleve guiones o el email mayúsculas), con botón para abrir la ficha que ya existe; no se puede guardar |
+| Nombre repetido con otro teléfono | P41, P52 | Aviso amarillo con la ficha parecida, pero se puede guardar: dos personas pueden llamarse igual |
+| Ficha recién creada, sin ningún registro | U26 | El resumen y la próxima acción no muestran huecos («0 sesiones», «—» ni «undefined») |
 | Fecha futura en una actividad | P14 | Rechazada: lo pendiente es una tarea |
 | Fecha anterior al alta del cliente | P41, U15 | Rechazada |
 | Tarea con fecha pasada | P41, U16 | Rechazada al crearla; una tarea ya vencida sí se puede editar |
@@ -139,7 +151,8 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 
 | Entorno | Cómo | Resultado |
 |---|---|---|
-| Ordenador 1440 × 900 | Toda la batería | 49/49 |
+| Ordenador 1440 × 900 | Toda la batería | 56/56 |
+| Portátil y tableta de 902 a 1366 px | P55 | La tabla de clientes oculta primero Objetivo y Entrenador: sin desplazamiento lateral y con «Total gastado» y «Próximo seguimiento» siempre visibles |
 | Portátil 1024 px | Web publicada, 7 pantallas | 0 px de desplazamiento horizontal |
 | Tablet 900 × 1200 | P46 | Barra lateral compacta de 76 px con nombres para lectores de pantalla; 0 px de desbordamiento en 7 pantallas |
 | Móvil 390 × 844 | P28 | Menú inferior, tablas convertidas en tarjetas, 0 px de desbordamiento en 7 pantallas |
@@ -154,12 +167,16 @@ Un script abre el CRM en Google Chrome, pulsa los botones, rellena los formulari
 | Versión 1, ordenador (Lighthouse local) | 99 | 96 | 100 | 100 | 0,6 s | 0,9 s | 0 ms |
 | Versión 2, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,5 s | 10 ms |
 | Versión 2, ordenador (Lighthouse local) | 100 | 100 | 100 | 100 | 0,2 s | 0,4 s | 0 ms |
-| **Web publicada, móvil (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 1,1 s | 1,1 s | 0 ms |
-| **Web publicada, ordenador (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 0,2 s | 0,4 s | 0 ms |
+| Versión 2.1, panel, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,6 s | 10 ms |
+| Versión 2.1, ficha de un lead, móvil (Lighthouse local) | 100 | 100 | 100 | 100 | 0,8 s | 1,7 s | 0 ms |
+| Web publicada v2, móvil (PageSpeed Insights) | 100 | 100 | 100 | 100 | 1,1 s | 1,1 s | 0 ms |
+| Web publicada v2, ordenador (PageSpeed Insights) | 100 | 100 | 100 | 100 | 0,2 s | 0,4 s | 0 ms |
+| **Web publicada v2.1, móvil (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 1,1 s | 1,1 s | 0 ms |
+| **Web publicada v2.1, ordenador (PageSpeed Insights)** | **100** | **100** | **100** | **100** | 0,3 s | 0,3 s | 0 ms |
 
-PageSpeed Insights (Lighthouse 13.8, 18 dic 2026, 12:17 CET): [informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/8l8m0ivgjgu79yl3bxceed?form_factor=mobile). Las cifras de Lighthouse cambian algo entre ejecuciones. Sugerencias que quedan y por qué no se aplican: minificar JavaScript (ahorraría unos 9 KB, pero el código debe poder leerse en la evaluación) y «JavaScript sin usar» (cada pantalla usa solo una parte de `app.js`; dividirlo exigiría un empaquetador).
+PageSpeed Insights (Lighthouse 13.8, 18 dic 2026): versión 2 a las 12:17 CET ([informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/8l8m0ivgjgu79yl3bxceed?form_factor=mobile)) y versión 2.1 a las 20:26 CET ([informe](https://pagespeed.web.dev/analysis/https-crm-impulso-estudio-vercel-app/w5tyijyzzh8ca7zdzv64tu?form_factor=mobile)). Los informes de PageSpeed caducan al cabo de unas semanas. Las cifras de Lighthouse cambian algo entre ejecuciones. Sugerencias que quedan y por qué no se aplican: minificar JavaScript (ahorraría unos 9 KB, pero el código debe poder leerse en la evaluación) y «JavaScript sin usar» (cada pantalla usa solo una parte de `app.js`; dividirlo exigiría un empaquetador).
 
-**Con muchos más datos (P47, diez veces la demo):** 300 fichas y 7890 actividades → panel 19 ms, clientes 18 ms, leads 35 ms, actividad 8 ms. Varía unos milisegundos entre ejecuciones.
+**Con muchos más datos (P47, diez veces la demo):** 300 fichas y 7890 actividades → panel 11 ms, clientes 56 ms, leads 29 ms, actividad 23 ms. Varía unos milisegundos entre ejecuciones.
 
 ## 4.6 Comprobación de la web publicada
 
@@ -181,6 +198,23 @@ Desde el navegador de la app de Claude, sobre https://crm-impulso-estudio.vercel
 
 Al terminar se restauraron los datos de demostración en ese navegador.
 
+**Versión 2.1** (18 dic 2026, después de publicarla), en el mismo navegador y con la ventana a 902 px de ancho:
+
+| Comprobación | Resultado |
+|---|---|
+| Los archivos publicados son los del repositorio | `index.html`, `data.js`, `core.js`, `app.js` y `styles.css` con el mismo SHA-256 que en local |
+| Ficha 360 | Marta: resumen «Cliente desde el 1 jun: 48 sesiones y 2070 €…», próxima acción «Ofrecer la renovación del bono» y saldo «2 de 10 · bono del 18 nov» |
+| «Registrar actividad» desde una ficha | Se abre con el cliente ya elegido |
+| Duplicados al escribir | «marta sanchez» → aviso amarillo con su ficha; su teléfono escrito con guiones → aviso rojo; «Abrir ficha de Marta» cierra el formulario y abre la ficha |
+| Próxima acción de un lead | Rocío: «Hecha» → pasa a «Cerrar la venta del primer bono»; «Deshacer» devuelve la tarea |
+| Tareas por entrenador/a | Laura 6 + Dani 6 = 12 pendientes |
+| Tabla de clientes a 902 px | 6 columnas visibles, 0 px ocultos con desplazamiento lateral |
+| Acciones recomendadas | 5 filas y «Ver 3 más» → 8 |
+| Indicadores | 16 · 2610 € · 4, sin cambios respecto a la versión 2 |
+| Errores en consola | Ninguno |
+
+Al terminar se restauraron otra vez los datos de demostración.
+
 ## 4.7 Auditorías de la versión 2
 
 **Datos.** Se recorrieron todas las fichas: 7 clientes tenían el alta entre 52 y 301 días antes de su primer registro y 2 tareas se habían creado antes del alta. Corregido sin alterar los indicadores (comparación en 400 fechas). Hoy: ningún registro antes del alta ni después de hoy, saldos nunca negativos, cada venta cuadra con su producto (U02 a U04).
@@ -198,9 +232,9 @@ Al terminar se restauraron los datos de demostración en ese navegador.
 ## 4.8 Cómo repetir las pruebas
 
 ```bash
-node --test tests/unit.test.js                       # 25 pruebas unitarias, sin instalar nada
+node --test tests/unit.test.js                       # 29 pruebas unitarias, sin instalar nada
 node tests/servidor.js 8770 &                        # servidor local con las cabeceras de vercel.json
-node tests/funcional.js http://localhost:8770/       # 49 pruebas (necesita Playwright y Chrome)
+node tests/funcional.js http://localhost:8770/       # 56 pruebas (necesita Playwright y Chrome)
 SOLO=P35,P41 node tests/funcional.js http://localhost:8770/   # repetir solo algunas
 node tests/demo_guion.js http://localhost:8770/      # la demo del vídeo, paso a paso
 ```

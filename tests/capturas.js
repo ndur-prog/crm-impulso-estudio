@@ -24,6 +24,7 @@ const path = require('path');
   await p.screenshot({ path: `${out}/clientes.png` });
   await go('#/cliente/C01');
   await p.screenshot({ path: `${out}/ficha.png` });
+  await p.locator('section.card').first().screenshot({ path: `${out}/ficha360_crop.png` }); // cabecera de la ficha, para el PowerPoint
   await go('#/cliente/C21');
   await p.screenshot({ path: `${out}/ficha_lead.png` });
   await go('#/tareas');

@@ -4,6 +4,8 @@
 
 **Encargo:** auditoría independiente y exigente de todo el proyecto, con implementación de las mejoras y 15 reglas obligatorias (sin reconstruir desde cero, sin eliminar funciones, sin dependencias innecesarias, sin inventar resultados, sin regresiones, con copia de seguridad y documentando cada cambio).
 
+> Este informe describe la versión 2. Los cambios posteriores (versión 2.1: ficha 360, duplicados al escribir y otras mejoras de usabilidad) están en `03_Registro_iteraciones_IA.md` (iteraciones 25 a 35) y en `08_Comparacion_buenas_practicas.md`.
+
 **Resultado en una línea:** la arquitectura de la v1 era válida y se conservó; se corrigieron los problemas reales encontrados (tabla 7.1), se añadieron 9 capacidades útiles para el negocio y la v2 pasa 49 pruebas funcionales y 25 unitarias, con 100 en las cuatro categorías de PageSpeed en la web publicada.
 
 ## 7.1 Tabla de cambios

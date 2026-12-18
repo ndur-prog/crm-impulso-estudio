@@ -4,15 +4,15 @@ CRM sencillo para **Impulso Estudio**, un estudio de entrenamiento personal fict
 
 > Todos los datos son **ficticios**. Los correos usan el dominio reservado `example.com` y los teléfonos no corresponden a nadie.
 
-**URL pública:** https://crm-impulso-estudio.vercel.app · **Versión:** 2 (tras una auditoría integral; la versión 1 está en la rama `version-1-estable`)
+**URL pública:** https://crm-impulso-estudio.vercel.app · **Versión:** 2.1 (versión 2 tras una auditoría integral, más una ronda de usabilidad contrastada con un informe de buenas prácticas de CRM; la versión 1 está en la rama `version-1-estable`)
 
 ## Qué hace
 
 | Requisito de la práctica | Dónde está en el CRM |
 |---|---|
-| Guardar fichas de cliente y buscarlas | **Clientes**: tabla con búsqueda (nombre, teléfono, email, sin importar tildes), filtros por estado, entrenador y origen, y orden por columnas. Buscador global en la barra superior, también con teclado. |
+| Guardar fichas de cliente y buscarlas | **Clientes**: tabla con búsqueda (nombre, teléfono, email, sin importar tildes), filtros por estado, entrenador y origen, y orden por columnas. Buscador global en la barra superior, también con teclado. Cada ficha empieza con un **resumen automático** (plantilla con sus datos, sin IA) y su **próxima acción**. Al crear un cliente avisa de **duplicados** mientras escribes. |
 | Registrar visitas, ventas o contactos | **Registrar actividad**: sesión (descuenta del bono), venta (bonos de 5, 10 y 20 sesiones, sesión suelta, plan nutricional), sesión de prueba, llamada, WhatsApp, email o nota. Historial en cada ficha y en **Actividad**. |
-| Mostrar qué hay que hacer | **Tareas**: vencidas (en rojo), hoy, próximos 7 días y más adelante; posponer, editar y deshacer. **Panel**: tareas de hoy y **acciones recomendadas** (renovar bono, recuperar clientes, leads por cerrar) con el motivo de cada una. |
+| Mostrar qué hay que hacer | **Tareas**: vencidas (en rojo), hoy, próximos 7 días y más adelante; posponer, editar y deshacer; filtro por prioridad, tipo y entrenador/a. **Panel**: tareas de hoy y **acciones recomendadas** (renovar bono, recuperar clientes, leads por cerrar) con el motivo de cada una. |
 | 2 o 3 indicadores | **Panel**: clientes activos, ingresos del mes en € (comparados con el mismo tramo del mes anterior) y clientes que no vuelven. Cada uno muestra su fórmula. |
 | Al menos 20 clientes ficticios en el código | 28 fichas en `js/data.js`: 20 clientes (16 activos y 4 que no vuelven), 5 leads y 3 bajas, con 787 actividades y 18 tareas. |
 
@@ -28,7 +28,7 @@ Además: **embudo de leads** (Nuevo, En contacto, Prueba hecha, Ganados) con con
 
 Activos + no vuelven = total de clientes. Nada está escrito a mano: si registras una venta, los ingresos cambian al momento.
 
-Las **acciones recomendadas** y el **embudo** no usan inteligencia artificial: son reglas fijas, explicadas en [`docs/01_Negocio_y_diseno.md`](docs/01_Negocio_y_diseno.md) (apartados 1.8 y 1.9) y en la propia pantalla.
+Las **acciones recomendadas**, el **embudo** y el **resumen y próxima acción de la ficha** no usan inteligencia artificial: son plantillas y reglas fijas, explicadas en [`docs/01_Negocio_y_diseno.md`](docs/01_Negocio_y_diseno.md) (apartados 1.3, 1.8, 1.9 y 1.10) y en la propia pantalla.
 
 ## Tecnología
 
@@ -42,7 +42,7 @@ index.html               Estructura de la página
 css/styles.css           Estilos (ordenador, tablet, móvil e impresión)
 fonts/                   Fuente Inter (licencia OFL), servida desde el propio sitio
 js/data.js               Catálogos y generador de las 28 fichas ficticias
-js/core.js               Reglas de negocio: indicadores, embudo, recomendaciones, validaciones, CSV, calendario
+js/core.js               Reglas de negocio: indicadores, embudo, recomendaciones, ficha 360, duplicados, validaciones, CSV, calendario
 js/app.js                Pantallas, formularios, guardado y deshacer
 ejemplos/                CSV de ejemplo del formulario web, para probar la importación
 docs/                    Diseño, mapa de sistemas, registro de IA, pruebas, guion, evaluación e informe de auditoría
@@ -63,8 +63,8 @@ node tests/servidor.js 8770
 Pruebas:
 
 ```bash
-node --test tests/unit.test.js                    # 25 pruebas unitarias (solo necesita Node 22)
-node tests/funcional.js http://localhost:8770/    # 49 pruebas en Chrome (necesita Playwright)
+node --test tests/unit.test.js                    # 29 pruebas unitarias (solo necesita Node 22)
+node tests/funcional.js http://localhost:8770/    # 56 pruebas en Chrome (necesita Playwright)
 node tests/demo_guion.js http://localhost:8770/   # la demo del vídeo, paso a paso
 ```
 
@@ -83,3 +83,4 @@ node tests/demo_guion.js http://localhost:8770/   # la demo del vídeo, paso a p
 - [Guion del vídeo y defensa](docs/05_Guion_video_y_defensa.md)
 - [Evaluación simulada](docs/06_Evaluacion_simulada.md)
 - [Informe de auditoría integral (versión 2)](docs/07_Informe_auditoria_v2.md)
+- [Comparación con las buenas prácticas de CRM (versión 2.1)](docs/08_Comparacion_buenas_practicas.md)

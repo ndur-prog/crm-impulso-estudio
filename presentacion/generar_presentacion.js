@@ -145,8 +145,8 @@ const THEME = {
   pres.addSection({ title: 'IA' });
   s = pres.addSlide({ masterName: 'CLARA', sectionTitle: 'IA' });
   s.addText('Construido con IA: dirigir, comprobar y corregir', { placeholder: 'title' });
-  const pasos = ['Encargo detallado', 'Versión 1', 'Pruebas reales', 'Auditoría integral', 'Versión 2'];
-  const subp = ['requisitos + 6 auditorías', 'HTML, CSS y JS', '30 pruebas en Chrome', 'código, datos, UX y seguridad', '49 + 25 pruebas'];
+  const pasos = ['Encargo detallado', 'Versión 1', 'Pruebas reales', 'Auditoría → v2', 'Contraste → v2.1'];
+  const subp = ['requisitos + 6 auditorías', 'HTML, CSS y JS', '30 pruebas en Chrome', '15 reglas: código, datos, UX', 'uso real + informe de Perplexity'];
   const pw = (W - 2 * M - 4 * 0.12) / 5;
   pasos.forEach((p, i) => {
     const x = M + i * (pw + 0.12);
@@ -157,17 +157,17 @@ const THEME = {
   const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 12 } });
   const filas = [
     ['Con fechas fijas, el profesor vería «0 € este mes» semanas después', 'Revisión del diseño', 'Datos generados respecto al día de hoy'],
-    ['Al registrar una sesión aparecían los campos de venta', 'Captura en el móvil', 'CSS corregido + prueba que lo vigila'],
     ['7 clientes dados de alta meses antes de su primer registro', 'Auditoría de datos', 'Historial desde el alta, comprobado en 400 fechas'],
     ['Contraste bajo y botones sin nombre para lectores de pantalla', 'Lighthouse: 90 en accesibilidad (móvil)', 'Colores AA y etiquetas: ahora 100'],
     ['Tras publicar, quien ya había abierto la v1 seguía viendo 27 clientes', 'Comprobación en la web pública', 'La demo sin tocar se renueva + prueba nueva'],
+    ['«2 de 50 compradas» confundía y lo que tocaba hacer quedaba al final de la ficha', 'Uso real + informe de Perplexity', 'Resumen y próxima acción arriba (reglas, sin IA)'],
   ];
   s.addTable([
     [hdr('Qué falló'), hdr('Cómo se detectó'), hdr('Qué se pidió corregir')],
     ...filas.map((f, i) => f.map((t, j) => ({ text: t, options: { fontSize: 13, color: j === 0 ? C.text1 : C.text2, bold: j === 0, fill: { color: i % 2 ? 'FFFFFF' : 'F8FAFC' } } }))),
   ], { x: M, y: 2.55, w: 8.75, colW: [3.55, 2.15, 3.05], rowH: 0.64, border: { type: 'solid', pt: 0.75, color: 'E2E8F0' }, valign: 'middle', margin: [0.04, 0.08, 0.04, 0.08], objectName: 'tabla-fallos' });
 
-  const stats = [['49/49', 'pruebas funcionales y de integración en Chrome'], ['25/25', 'pruebas unitarias de los cálculos: indicadores, embudo y validaciones'], ['100', 'en las 4 categorías de PageSpeed, web publicada, móvil y ordenador']];
+  const stats = [['56/56', 'pruebas funcionales y de integración en Chrome'], ['29/29', 'pruebas unitarias de los cálculos: indicadores, embudo, ficha y validaciones'], ['100', 'en las 4 categorías de PageSpeed, web publicada, móvil y ordenador']];
   stats.forEach(([n, t], i) => {
     const y = 2.55 + i * 1.42;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.65, y, w: 3.08, h: 1.27, rectRadius: 0.1, fill: { color: i === 0 ? 'ECFDF5' : C.background2 }, line: { type: 'none' }, objectName: `stat-${i}` });
@@ -177,8 +177,9 @@ const THEME = {
     'Para construirlo usé Claude. No le pedí «hazme un CRM»: le di un encargo detallado con los requisitos del profesor, los criterios de evaluación y seis auditorías obligatorias. ' +
     'Hizo una primera versión y la probé de verdad, con treinta pruebas automáticas en Chrome. Salieron fallos reales: con fechas fijas, el profesor vería cero euros de ingresos al abrirlo semanas después, así que los datos se generan respecto al día de hoy. ' +
     'Después le pedí una auditoría integral con quince reglas, como no inventar integraciones ni resultados y no romper nada que ya funcionara. Encontró, por ejemplo, siete clientes dados de alta meses antes de su primer registro y problemas de contraste para personas con baja visión. ' +
-    'El último fallo apareció al comprobar la web ya publicada: quien había abierto la versión uno ese día seguía viendo los datos antiguos. Se corrigió y se añadió una prueba. ' +
-    'Ahora hay 49 pruebas funcionales y 25 unitarias, y la web publicada saca 100 en PageSpeed. Todo está en el registro de iteraciones y en el historial de GitHub.'
+    'Otro fallo apareció al comprobar la web ya publicada: quien había abierto la versión uno ese día seguía viendo los datos antiguos. Se corrigió y se añadió una prueba. ' +
+    'Por último, no me fié solo de la IA: le hice usar el CRM en su navegador como lo usaría Laura y lo contrasté con un informe de Perplexity sobre lo que valoran los mejores CRM. De ahí salió que cada ficha diga arriba quién es el cliente y qué toca hacer, y el aviso de duplicados; y descarté lo que no tiene sentido para un estudio pequeño, como facturas o una campana de avisos. ' +
+    'Ahora hay 56 pruebas funcionales y 29 unitarias, y la web publicada saca 100 en PageSpeed. Todo está en el registro de iteraciones y en el historial de GitHub.'
   );
 
   // =====================================================================
@@ -188,14 +189,14 @@ const THEME = {
   s = pres.addSlide({ masterName: 'CLARA', sectionTitle: 'Demo' });
   s.addText('El CRM en funcionamiento', { placeholder: 'title' });
   s.addImage({ path: `${CAP}/panel_crop.png`, x: M, y: 1.35, w: 7.7, h: 7.7 * 1404 / 2328, shadow: shadow(), altText: 'Panel del CRM con los tres indicadores, ingresos por mes, acciones recomendadas y tareas de hoy', objectName: 'captura-panel' });
-  s.addImage({ path: `${CAP}/leads_crop.png`, x: 3.3, y: 4.25, w: 5.0, h: 5.0 * 1080 / 2328, shadow: shadow(), altText: 'Embudo de leads con cuatro etapas y una conversión del 54 % en 90 días', objectName: 'captura-leads' });
+  s.addImage({ path: `${CAP}/ficha360_crop.png`, x: 2.6, y: 4.85, w: 5.7, h: 5.7 * 656 / 2288, shadow: shadow(), altText: 'Ficha de una clienta con el resumen automático, la próxima acción y el saldo del bono', objectName: 'captura-ficha' });
   num(s, 1, M + 7.7 - 0.3, 1.22, 0.42);
-  num(s, 2, 3.3 + 5.0 - 0.3, 4.12, 0.42);
+  num(s, 2, 2.6 + 5.7 - 0.3, 4.72, 0.42);
   const funcs = [
     ['Panel con 3 indicadores', 'Activos, ingresos del mes y clientes que no vuelven, con su fórmula a la vista'],
     ['Acciones recomendadas', 'A quién renovar, recuperar o cerrar, y por qué. Reglas fijas, sin IA'],
     ['Embudo de leads', 'Nuevo, en contacto, prueba hecha y ganado, con la conversión real'],
-    ['Fichas, búsqueda y registro', 'Una venta convierte al lead en cliente y suma en el panel al momento'],
+    ['Fichas con próxima acción', 'Quién es y qué toca hacer, arriba de cada ficha; aviso de duplicados al escribir'],
     ['Tareas con deshacer', 'Vencidas en rojo, posponer en un clic y exportar al calendario'],
   ];
   funcs.forEach(([t, d], i) => {
@@ -208,8 +209,8 @@ const THEME = {
   s.addNotes(
     'Así se ve el CRM. En el panel, número uno, están los tres indicadores: clientes activos, ingresos del mes y clientes que no vuelven, y cada uno muestra cómo se calcula. ' +
     'Debajo, las acciones recomendadas: a quién ofrecer la renovación del bono, a quién recuperar y qué leads cerrar. No es inteligencia artificial: son reglas fijas, y cada fila explica por qué aparece. ' +
-    'El número dos es el embudo de leads: cada interesado cambia de etapa solo, según lo que se registra en su historial, y arriba se ve la conversión de los últimos noventa días. ' +
-    'Si registro una venta a un lead, pasa a ser cliente y los ingresos del mes suben en ese mismo momento. Y casi todo se puede deshacer durante unos segundos.'
+    'El número dos es la cabecera de una ficha: en una frase, quién es la clienta, y al lado la próxima acción con su motivo, aquí ofrecerle la renovación porque le quedan dos sesiones de su bono de diez. Es una frase hecha con sus datos, no inteligencia artificial. ' +
+    'El embudo de leads lo enseño en la demo: si registro una venta a un lead, pasa a ser cliente y los ingresos del mes suben en ese mismo momento. Y casi todo se puede deshacer durante unos segundos.'
   );
 
   // =====================================================================
