@@ -69,7 +69,7 @@
     { id: 'C01', nombre: 'Marta', apellidos: 'Sánchez Vidal', telefono: '611 204 318', origen: 'Instagram', objetivo: 'Pérdida de peso', entrenador: 'Laura', alta: 200, bono: 'b10', ses: [190, 2, 4], consentimiento: true,
       notas: 'Prefiere entrenar a primera hora (7:30). Muy constante.',
       extra: [{ tipo: 'venta', d: 40, producto: 'nutri', pago: 'Bizum' }, { tipo: 'venta', d: 10, producto: 'nutri', pago: 'Bizum' }] },
-    { id: 'C02', nombre: 'Javier', apellidos: 'Molina Ruiz', telefono: '622 418 907', origen: 'Recomendación', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 330, bono: 'b20', ses: [170, 1, 3.5], consentimiento: true,
+    { id: 'C02', nombre: 'Javier', apellidos: 'Molina Ruiz', telefono: '622 418 907', origen: 'Recomendación', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 358, bono: 'b20', ses: [170, 1, 3.5], consentimiento: true,
       notas: 'Vino recomendado por Tomás Iglesias. Quiere competir en powerlifting amateur.',
       tareas: [{ tipo: 'Revisión de objetivos', en: 3, prioridad: 'media', desc: 'Planificar el bloque de preparación para su primera competición' }] },
     { id: 'C03', nombre: 'Lucía', apellidos: 'Herrero Campos', telefono: '633 517 240', origen: 'Formulario web', objetivo: 'Dolor de espalda / postura', entrenador: 'Laura', alta: 150, bono: 'b10', ses: [140, 3, 7], consentimiento: true,
@@ -79,7 +79,7 @@
     { id: 'C04', nombre: 'Andrés', apellidos: 'Pastor Gil', telefono: '644 902 115', origen: 'Google Maps', objetivo: 'Preparar una carrera', entrenador: 'Dani', alta: 120, bono: 'b10', ses: [110, 5, 5], consentimiento: false,
       notas: 'Prepara la media maratón de primavera. No quiere recibir promociones.',
       tareas: [{ tipo: 'Revisión de objetivos', en: 5, prioridad: 'baja', desc: 'Ajustar el plan de fuerza al calendario de la media maratón' }] },
-    { id: 'C05', nombre: 'Carmen', apellidos: 'Navarro Soler', telefono: '655 731 486', origen: 'Recomendación', objetivo: 'Salud y movilidad (+60)', entrenador: 'Laura', alta: 400, bono: 'b20', ses: [175, 0, 3.5], consentimiento: true,
+    { id: 'C05', nombre: 'Carmen', apellidos: 'Navarro Soler', telefono: '655 731 486', origen: 'Recomendación', objetivo: 'Salud y movilidad (+60)', entrenador: 'Laura', alta: 430, bono: 'b20', ses: [175, 0, 3.5], consentimiento: true,
       notas: 'Clienta desde hace más de un año. Ha recomendado a dos amigas.',
       extra: [{ tipo: 'llamada', d: 6, desc: 'Llamada para felicitarla por el progreso en equilibrio. Encantada.', resultado: 'Positivo' }],
       tareas: [{ tipo: 'Llamada', hecha: 6, prioridad: 'baja', desc: 'Llamada de satisfacción trimestral' }] },
@@ -91,7 +91,7 @@
     { id: 'C08', nombre: 'Sergio', apellidos: 'Delgado Marín', telefono: '688 263 417', origen: 'Paso por el estudio', objetivo: 'Pérdida de peso', entrenador: 'Dani', alta: 60, bono: 'b10', ses: [55, 1, 3.5], consentimiento: true,
       notas: 'Objetivo: bajar 8 kg antes del verano.',
       extra: [{ tipo: 'venta', d: 30, producto: 'nutri', pago: 'Tarjeta' }, { tipo: 'venta', d: 1, producto: 'nutri', pago: 'Tarjeta' }] },
-    { id: 'C09', nombre: 'Irene', apellidos: 'Castro Aguilar', telefono: '699 504 621', origen: 'Recomendación', objetivo: 'Dolor de espalda / postura', entrenador: 'Laura', alta: 260, bono: 'b10', ses: [180, 6, 7], consentimiento: true,
+    { id: 'C09', nombre: 'Irene', apellidos: 'Castro Aguilar', telefono: '699 504 621', origen: 'Recomendación', objetivo: 'Dolor de espalda / postura', entrenador: 'Laura', alta: 281, bono: 'b10', ses: [180, 6, 7], consentimiento: true,
       notas: 'Cambia de turno en el trabajo cada mes.',
       extra: [{ tipo: 'whatsapp', d: 2, desc: 'Pide cambiar su sesión semanal al martes por la tarde.', resultado: 'Neutro' }],
       tareas: [{ tipo: 'Llamada', en: -1, prioridad: 'media', desc: 'Confirmar el cambio de horario a martes 18:00' }] },
@@ -103,7 +103,7 @@
       notas: 'Llegó por la campaña de Instagram de septiembre.',
       extra: [{ tipo: 'whatsapp', d: 24, desc: 'Mensaje de bienvenida con horarios y normas del estudio.', resultado: 'Positivo' }],
       tareas: [{ tipo: 'WhatsApp', hecha: 24, prioridad: 'baja', desc: 'Mensaje de bienvenida' }] },
-    { id: 'C12', nombre: 'Tomás', apellidos: 'Iglesias Rubio', telefono: '632 908 154', origen: 'Recomendación', objetivo: 'Salud y movilidad (+60)', entrenador: 'Dani', alta: 500, bono: 'b20', ses: [178, 8, 7], consentimiento: true,
+    { id: 'C12', nombre: 'Tomás', apellidos: 'Iglesias Rubio', telefono: '632 908 154', origen: 'Recomendación', objetivo: 'Salud y movilidad (+60)', entrenador: 'Dani', alta: 482, bono: 'b20', ses: [178, 8, 7], consentimiento: true,
       notas: 'Jubilado. Prótesis de cadera (2023): evitar impacto.',
       tareas: [{ tipo: 'Revisión de objetivos', en: 10, prioridad: 'baja', desc: 'Repetir test de equilibrio y comparar con el de junio' }] },
     { id: 'C13', nombre: 'Alba', apellidos: 'Fuentes Cano', telefono: '643 671 205', origen: 'Formulario web', objetivo: 'Ganar fuerza', entrenador: 'Laura', alta: 20, bono: 'b5', ses: [16, 2, 4], consentimiento: true,
@@ -123,7 +123,7 @@
       notas: 'Dejó de venir tras cambiar de trabajo.',
       extra: [{ tipo: 'whatsapp', d: 20, desc: 'Responde que está con mucho trabajo y que volverá en unas semanas.', resultado: 'Neutro' }],
       tareas: [{ tipo: 'Recuperar cliente', en: -3, prioridad: 'alta', desc: 'Llamar para ofrecer horario de mediodía' }] },
-    { id: 'C18', nombre: 'Óscar', apellidos: 'Guerrero Núñez', telefono: '698 563 120', origen: 'Formulario web', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 300, bono: 'b10', ses: [180, 52, 7], consentimiento: true,
+    { id: 'C18', nombre: 'Óscar', apellidos: 'Guerrero Núñez', telefono: '698 563 120', origen: 'Formulario web', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 330, bono: 'b10', ses: [180, 52, 7], consentimiento: true,
       notas: 'Lesión de hombro jugando al fútbol (no relacionada con el estudio).',
       tareas: [{ tipo: 'Recuperar cliente', en: 2, prioridad: 'media', desc: 'Preguntar por la lesión de hombro y proponer sesión de readaptación' }] },
     { id: 'C19', nombre: 'Patricia', apellidos: 'Calvo Herrera', telefono: '612 795 436', origen: 'Recomendación', objetivo: 'Dolor de espalda / postura', entrenador: 'Laura', alta: 160, bono: 'b5', ses: [150, 45, 9], consentimiento: true,
@@ -168,12 +168,22 @@
       tareas: [{ tipo: 'Seguimiento de lead', en: -5, prioridad: 'media', desc: 'Último intento de contacto por teléfono' }] },
 
     // ---- Bajas ----
-    { id: 'C26', nombre: 'Manuel', apellidos: 'Herrera Blanco', telefono: '689 371 628', origen: 'Paso por el estudio', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 360, bono: 'b10', ses: [178, 95, 7], estado: 'baja', consentimiento: false,
+    { id: 'C26', nombre: 'Manuel', apellidos: 'Herrera Blanco', telefono: '689 371 628', origen: 'Paso por el estudio', objetivo: 'Ganar fuerza', entrenador: 'Dani', alta: 356, bono: 'b10', ses: [178, 95, 7], estado: 'baja', consentimiento: false,
       notas: 'Baja: se ha mudado a otra ciudad.',
       extra: [{ tipo: 'llamada', d: 90, desc: 'Comunica la baja porque se muda de ciudad.', resultado: 'Negativo' }] },
-    { id: 'C27', nombre: 'Lorena', apellidos: 'Díez Serrano', telefono: '613 529 847', origen: 'Instagram', objetivo: 'Pérdida de peso', entrenador: 'Laura', alta: 280, bono: 'b5', ses: [170, 120, 8], estado: 'baja', consentimiento: true,
+    { id: 'C27', nombre: 'Lorena', apellidos: 'Díez Serrano', telefono: '613 529 847', origen: 'Instagram', objetivo: 'Pérdida de peso', entrenador: 'Laura', alta: 277, bono: 'b5', ses: [170, 120, 8], estado: 'baja', consentimiento: true,
       notas: 'Baja: su nuevo horario de trabajo no le permite venir.',
       extra: [{ tipo: 'whatsapp', d: 115, desc: 'Avisa de que deja de venir por cambio de horario laboral.', resultado: 'Negativo' }] },
+
+    // ---- Lead descartado (no llegó a comprar) ----
+    { id: 'C28', nombre: 'Noelia', apellidos: 'Ramos Ferrer', telefono: '624 731 058', origen: 'Instagram', objetivo: 'Pérdida de peso', entrenador: 'Laura', alta: 40, estado: 'baja', consentimiento: false,
+      notas: 'Lead descartado: prefiere un gimnasio low cost cerca de casa.',
+      extra: [
+        { tipo: 'whatsapp', d: 40, desc: 'Escribe por Instagram preguntando precios de los bonos.', resultado: 'Neutro' },
+        { tipo: 'llamada', d: 38, desc: 'Llamada para explicar el método. Agenda sesión de prueba.', resultado: 'Positivo' },
+        { tipo: 'prueba', d: 35, desc: 'Sesión de prueba. Le gusta el método, pero le parece caro.', resultado: 'Neutro' },
+        { tipo: 'whatsapp', d: 30, desc: 'Responde que se ha apuntado a un gimnasio low cost cerca de casa.', resultado: 'Negativo' },
+      ] },
   ];
 
   /* ---------- Utilidades de fecha (hora local) ---------- */
@@ -235,25 +245,34 @@
         const tam = PRODUCTOS[p.bono].sesiones;
         const desfase = ((idx * 13) % tam) * cada;
         const desde = p.alta > desdeBase + 5 ? Math.min(p.alta - 1, desdeBase + desfase) : desdeBase;
+        // Historial completo desde el alta: se anteponen bonos enteros antes de
+        // "desde". Como son bonos completos, el ciclo de compras de los últimos
+        // meses (y por tanto los indicadores) no cambia.
+        const bloque = tam * cada;
+        const previos = Math.max(0, Math.floor((p.alta - 1 - desde) / bloque));
+        const inicio = desde + previos * bloque;
+        const nPrevias = previos * tam;
         const rutinas = RUTINAS[p.objetivo];
+        const mod = (x, m) => ((x % m) + m) % m;
         let saldo = 0;
-        let n = 0;
-        for (let d = desde; d >= hasta - 0.01; d -= cada) {
+        for (let j = 0; ; j++) {
+          const d = inicio - j * cada;
+          if (d < hasta - 0.01) break;
+          const n = j - nPrevias; // 0 = primera sesión del periodo reciente
           // pequeña variación determinista para que no parezca un patrón perfecto
-          const jitter = ((n * 7 + idx * 3) % 3) - 1;
-          const dia = Math.max(hasta, Math.min(desde, Math.round(d + (n > 0 ? jitter : 0))));
+          const jitter = j === 0 || n === 0 ? 0 : mod(n * 7 + idx * 3, 3) - 1;
+          const dia = Math.max(hasta, Math.min(inicio, Math.round(d + jitter)));
           const fecha = haceDias(hoy, dia);
           if (saldo <= 0) {
             const prod = PRODUCTOS[p.bono];
             nuevaActividad({
               clienteId: p.id, fecha, tipo: 'venta', producto: prod.id, importe: prod.precio,
-              sesiones: prod.sesiones, pago: metodoPago(idx + n), descripcion: `Compra de ${prod.nombre.toLowerCase()}`,
+              sesiones: prod.sesiones, pago: metodoPago(mod(idx + n, METODOS_PAGO.length)), descripcion: `Compra de ${prod.nombre.toLowerCase()}`,
             });
             saldo += prod.sesiones;
           }
-          nuevaActividad({ clienteId: p.id, fecha, tipo: 'sesion', descripcion: rutinas[n % rutinas.length], entrenador: p.entrenador });
+          nuevaActividad({ clienteId: p.id, fecha, tipo: 'sesion', descripcion: rutinas[mod(n, rutinas.length)], entrenador: p.entrenador });
           saldo -= 1;
-          n += 1;
         }
       }
 
@@ -282,7 +301,7 @@
           prioridad: x.prioridad,
           estado: hecha ? 'hecha' : 'pendiente',
           completada: hecha ? haceDias(hoy, x.hecha) : null,
-          creada: haceDias(hoy, hecha ? x.hecha + 3 : Math.max(1, x.en < 0 ? -x.en + 2 : 2)),
+          creada: haceDias(hoy, Math.min(p.alta, hecha ? x.hecha + 3 : Math.max(1, x.en < 0 ? -x.en + 2 : 2))),
         });
       });
     });
@@ -290,8 +309,10 @@
     return { clientes, actividades, tareas };
   }
 
-  window.CRM_DATA = {
+  const API = {
     PRODUCTOS, ENTRENADORES, ORIGENES, OBJETIVOS, TIPOS_ACTIVIDAD, RESULTADOS, METODOS_PAGO, TIPOS_TAREA, PRIORIDADES,
     generarDatos, toISO,
   };
+  if (typeof window !== 'undefined') window.CRM_DATA = API; // navegador
+  if (typeof module === 'object' && module.exports) module.exports = API; // Node (pruebas)
 })();

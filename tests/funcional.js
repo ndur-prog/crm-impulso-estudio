@@ -72,8 +72,8 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     assert(txt.includes('No hay clientes'), 'sin mensaje');
     await page.click('[data-action="cli-clear"]');
     const n = await filas();
-    assert(n === 27, 'no se limpian filtros: ' + n);
-    return 'Muestra «No hay clientes…» y «Quitar filtros» devuelve los 27';
+    assert(n === 28, 'no se limpian filtros: ' + n);
+    return 'Muestra «No hay clientes…» y «Quitar filtros» devuelve los 28';
   });
 
   await prueba('P06', 'Filtros por estado y entrenador', 'Los recuentos cuadran con los indicadores', async () => {
@@ -120,7 +120,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     return `Vacío: ${errs} campos en rojo; teléfono corto, email mal y teléfono duplicado rechazados`;
   });
 
-  await prueba('P09', 'Añadir cliente', 'Se crea, abre su ficha y aparece en la lista (28)', async () => {
+  await prueba('P09', 'Añadir cliente', 'Se crea, abre su ficha y aparece en la lista (29)', async () => {
     await page.fill('#f-telefono', '699 111 222');
     await page.fill('#f-email', 'prueba.demo@example.com');
     await page.selectOption('#f-objetivo', 'Ganar fuerza');
@@ -130,7 +130,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     const toast = await page.locator('.toast').last().textContent();
     await go('#/clientes');
     const n = await filas();
-    assert(h1.includes('Prueba Demo Test') && n === 28, `${h1} ${n}`);
+    assert(h1.includes('Prueba Demo Test') && n === 29, `${h1} ${n}`);
     return `Ficha «${h1}» creada; aviso «${toast.trim()}»; lista con ${n}`;
   });
 
@@ -259,7 +259,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await go('#/clientes');
     const n = await filas();
     const dirty = await page.evaluate(() => window.__crm.db.dirty);
-    assert(n === 28 && dirty, 'n=' + n);
+    assert(n === 29 && dirty, 'n=' + n);
     return `Tras recargar siguen ${n} clientes (incluido el creado en P09)`;
   });
 
@@ -308,7 +308,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.click('[data-action="act-tipo"][data-tipo="venta"]');
     const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="export-activity"]')]);
     const l2 = fs.readFileSync(await dl2.path(), 'utf8').trim().split(/\r\n/);
-    assert(lineas.length === 29, 'lineas ' + lineas.length);
+    assert(lineas.length === 30, 'lineas ' + lineas.length);
     return `${dl.suggestedFilename()}: cabecera + ${lineas.length - 1} clientes; ${dl2.suggestedFilename()}: ${l2.length - 1} ventas del mes`;
   });
 
@@ -324,8 +324,8 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     await page.waitForTimeout(150);
     const despues = await page.evaluate(() => window.__crm.db.clientes.length);
     const huerf = await page.evaluate(() => window.__crm.db.actividades.filter((a) => !window.__crm.db.clientes.some((c) => c.id === a.clienteId)).length);
-    assert(txt.includes('no se puede deshacer') && sigue === 28 && despues === 27 && huerf === 0, `${sigue} ${despues} ${huerf}`);
-    return 'Cancelar: siguen 28. Confirmar: 27 clientes y 0 actividades huérfanas';
+    assert(txt.includes('no se puede deshacer') && sigue === 29 && despues === 28 && huerf === 0, `${sigue} ${despues} ${huerf}`);
+    return 'Cancelar: siguen 29. Confirmar: 28 clientes y 0 actividades huérfanas';
   });
 
   await prueba('P25', 'Seguridad: texto con código HTML', 'Se muestra como texto, no se ejecuta', async () => {
@@ -341,14 +341,14 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     return 'El nombre aparece literalmente; 0 diálogos ejecutados';
   });
 
-  await prueba('P26', 'Restaurar datos de demostración', 'Pide confirmación y vuelve a los 27 clientes', async () => {
+  await prueba('P26', 'Restaurar datos de demostración', 'Pide confirmación y vuelve a los 28 clientes', async () => {
     await page.click('.sidebar [data-action="reset-demo"]');
     await page.click('.modal [data-ok]');
     await page.waitForTimeout(200);
     const n = await page.evaluate(() => window.__crm.db.clientes.length);
     const dirty = await page.evaluate(() => window.__crm.db.dirty);
-    assert(n === 27 && !dirty, n);
-    return `27 clientes de nuevo, cambios descartados`;
+    assert(n === 28 && !dirty, n);
+    return `28 clientes de nuevo, cambios descartados`;
   });
 
   await prueba('P27', 'Ficha de cliente completa', 'Muestra saldo, gasto, historial filtrable y tareas', async () => {

@@ -14,56 +14,26 @@
   'use strict';
 
   const D = window.CRM_DATA;
-  const STORAGE_KEY = 'impulso-crm';
-  const VERSION = 1;
-  const DIAS_NO_VUELVE = 30; // sin sesión en más de 30 días => "no vuelve"
-  const UMBRAL_BONO = 2; // quedan 2 sesiones o menos => avisar para renovar
+  const C = window.CRMCore; // lógica de negocio (js/core.js), probada con pruebas unitarias
+  const { CONFIG, esc, norm, digitos, nombreCompleto, eur, plural } = C;
+  const { STORAGE_KEY, VERSION, DIAS_NO_VUELVE, UMBRAL_BONO } = CONFIG;
 
   /* =======================================================================
-     Utilidades
+     Utilidades de interfaz
      ======================================================================= */
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]);
-  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const digitos = (s) => String(s || '').replace(/\D/g, '');
-
-  const hoyISO = () => D.toISO(new Date());
-  function parseISO(s) {
-    const [y, m, d] = s.split('-').map(Number);
-    return new Date(y, m - 1, d);
-  }
-  const diasEntre = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 864e5); // b - a
-  function sumarDias(iso, n) {
-    const d = parseISO(iso);
-    d.setDate(d.getDate() + n);
-    return D.toISO(d);
-  }
-  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const hoyISO = () => C.toISO(new Date());
+  const diasEntre = C.diasEntre;
+  const sumarDias = C.sumarDias;
+  const MESES = C.MESES;
+  const MESES_L = C.MESES_L;
   const DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  function fmtFecha(iso, conAnio = true) {
-    if (!iso) return '—';
-    const d = parseISO(iso);
-    const base = `${d.getDate()} ${MESES[d.getMonth()]}`;
-    return conAnio && d.getFullYear() !== new Date().getFullYear() ? `${base} ${d.getFullYear()}` : base;
-  }
-  function fmtRel(iso) {
-    if (!iso) return '—';
-    const n = diasEntre(hoyISO(), iso);
-    if (n === 0) return 'hoy';
-    if (n === -1) return 'ayer';
-    if (n === 1) return 'mañana';
-    if (n < 0) return `hace ${-n} días`;
-    return `en ${n} días`;
-  }
-  const eurFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const eur = (n) => eurFmt.format(Number(n) || 0);
+  const fmtFecha = (iso) => C.fmtFecha(iso, hoyISO());
+  const fmtRel = (iso) => C.fmtRel(iso, hoyISO());
   const nFmt = new Intl.NumberFormat('es-ES');
   let seq = 0;
   const uid = (p) => p + Date.now().toString(36) + (++seq).toString(36);
-  const nombreCompleto = (c) => `${c.nombre} ${c.apellidos}`.trim();
   const iniciales = (c) => (c.nombre[0] || '') + (c.apellidos[0] || '');
   const COLORES_AVATAR = ['#0f766e', '#2563eb', '#7c3aed', '#c2410c', '#0369a1', '#be123c', '#4d7c0f', '#a16207'];
   function colorAvatar(id) {
@@ -109,7 +79,7 @@
   };
   const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
   const TIPO_ICONO = { sesion: 'dumbbell', venta: 'euro', prueba: 'star', llamada: 'phone', whatsapp: 'message', email: 'mail', nota: 'note' };
-  const CONTACTOS = ['llamada', 'whatsapp', 'email', 'prueba', 'nota'];
+  const CONTACTOS = C.CONTACTOS;
 
   /* =======================================================================
      Datos y persistencia
@@ -121,19 +91,30 @@
     const d = D.generarDatos(new Date());
     return { version: VERSION, anchor: hoyISO(), dirty: false, clientes: d.clientes, actividades: d.actividades, tareas: d.tareas };
   }
-  function esValido(s) {
-    return s && s.version === VERSION && Array.isArray(s.clientes) && Array.isArray(s.actividades) && Array.isArray(s.tareas);
-  }
+  let avisoCarga = ''; // se muestra una vez al arrancar si algo no ha ido bien
+  /* Carga segura: los datos del navegador se validan con C.sanitizar antes de usarlos.
+     Si están dañados se guarda una copia aparte y se carga la demo. */
   function cargar() {
+    let raw = null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const s = JSON.parse(raw);
-        // Si el usuario no ha tocado nada, regeneramos la demo con las fechas de hoy.
-        if (esValido(s) && (s.dirty || s.anchor === hoyISO())) return s;
-      }
+      raw = localStorage.getItem(STORAGE_KEY);
     } catch (e) {
-      console.warn('Datos guardados ilegibles; se cargan los de demostración.', e);
+      avisoCarga = 'Este navegador no permite guardar datos: los cambios se perderán al cerrar la pestaña.';
+    }
+    if (raw) {
+      let s = null;
+      try { s = JSON.parse(raw); } catch (e) { s = null; }
+      const r = s && (s.version === VERSION || s.version === 1) ? C.sanitizar(s) : { ok: false };
+      if (r.ok) {
+        // Si el usuario no ha tocado nada, la demo se regenera con las fechas de hoy.
+        if (r.db.dirty || r.db.anchor === hoyISO()) {
+          if (r.descartados) avisoCarga = `Se han ignorado ${plural(r.descartados, 'registro dañado', 'registros dañados')} de los datos guardados.`;
+          return r.db;
+        }
+      } else {
+        try { localStorage.setItem(STORAGE_KEY + '-danado', raw); } catch (e) { /* sin espacio: no se puede guardar la copia */ }
+        avisoCarga = 'Los datos guardados estaban dañados y se han cargado los de demostración. Hay una copia del original en el navegador.';
+      }
     }
     const s = semilla();
     persistir(s);
@@ -153,52 +134,13 @@
     idx = construirIndice();
   }
 
-  /* ---------- Índice derivado: todo sale de los registros ---------- */
-  function construirIndice() {
-    const m = new Map();
-    db.clientes.forEach((c) => m.set(c.id, { acts: [], sesiones: 0, comprado: 0, gastado: 0, ultimaSesion: null, ultimoContacto: null, pendientes: [], proxima: null }));
-    db.actividades.forEach((a) => {
-      const s = m.get(a.clienteId);
-      if (!s) return;
-      s.acts.push(a);
-      if (a.tipo === 'sesion') {
-        s.sesiones += 1;
-        if (!s.ultimaSesion || a.fecha > s.ultimaSesion) s.ultimaSesion = a.fecha;
-      } else if (a.tipo === 'venta') {
-        s.gastado += Number(a.importe) || 0;
-        s.comprado += Number(a.sesiones) || 0;
-      }
-      if (!s.ultimoContacto || a.fecha > s.ultimoContacto) s.ultimoContacto = a.fecha;
-    });
-    db.tareas.forEach((t) => {
-      const s = m.get(t.clienteId);
-      if (!s || t.estado !== 'pendiente') return;
-      s.pendientes.push(t);
-      if (!s.proxima || t.vence < s.proxima.vence) s.proxima = t;
-    });
-    m.forEach((s) => {
-      s.saldo = s.comprado - s.sesiones;
-      s.acts.sort(ordenActividad);
-    });
-    return m;
-  }
-  function ordenActividad(a, b) {
-    return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.id < b.id ? 1 : -1;
-  }
+  /* ---------- Índice derivado: todo sale de los registros (ver core.js) ---------- */
+  const construirIndice = () => C.construirIndice(db);
+  const ordenActividad = C.ordenActividad;
   const cliente = (id) => db.clientes.find((c) => c.id === id);
   const stats = (id) => idx.get(id);
-
-  /* Segmento del cliente: lead / activo / no vuelve / baja */
-  function diasSinVenir(c) {
-    const s = stats(c.id);
-    const ref = s.ultimaSesion || c.alta; // si aún no ha venido, se cuenta desde el alta
-    return diasEntre(ref, hoyISO());
-  }
-  function segmento(c) {
-    if (c.estado === 'lead') return 'lead';
-    if (c.estado === 'baja') return 'baja';
-    return diasSinVenir(c) <= DIAS_NO_VUELVE ? 'activo' : 'novuelve';
-  }
+  const diasSinVenir = (c) => C.diasSinVenir(c, stats(c.id), hoyISO());
+  const segmento = (c) => C.segmento(c, stats(c.id), hoyISO());
   const SEG = {
     activo: { label: 'Activo', cls: 'b-activo' },
     novuelve: { label: 'No vuelve', cls: 'b-novuelve' },
@@ -215,43 +157,9 @@
   /* =======================================================================
      Indicadores (KPI)
      ======================================================================= */
-  function mesClave(offset) {
-    const h = new Date();
-    const d = new Date(h.getFullYear(), h.getMonth() + offset, 1);
-    return { clave: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, mes: d.getMonth(), anio: d.getFullYear() };
-  }
-  function ingresos(filtro) {
-    return db.actividades.filter((a) => a.tipo === 'venta' && filtro(a)).reduce((t, a) => t + (Number(a.importe) || 0), 0);
-  }
-  function calcularKPIs() {
-    const hoy = hoyISO();
-    const dia = Number(hoy.slice(8));
-    const actual = mesClave(0);
-    const previo = mesClave(-1);
-    const clientes = db.clientes.filter((c) => c.estado === 'cliente');
-    const activos = clientes.filter((c) => segmento(c) === 'activo').length;
-    const ingMes = ingresos((a) => a.fecha.startsWith(actual.clave) && a.fecha <= hoy);
-    const ingPrevMismo = ingresos((a) => a.fecha.startsWith(previo.clave) && Number(a.fecha.slice(8)) <= dia);
-    return {
-      totalClientes: clientes.length,
-      activos,
-      noVuelven: clientes.length - activos,
-      ingMes,
-      ingPrevMismo,
-      dia,
-      mesNombre: MESES_L[actual.mes],
-      mesPrevNombre: MESES_L[previo.mes],
-      ventasMes: db.actividades.filter((a) => a.tipo === 'venta' && a.fecha.startsWith(actual.clave) && a.fecha <= hoy).length,
-    };
-  }
-  function serieIngresos(meses) {
-    const out = [];
-    for (let i = meses - 1; i >= 0; i--) {
-      const m = mesClave(-i);
-      out.push({ ...m, total: ingresos((a) => a.fecha.startsWith(m.clave)), actual: i === 0 });
-    }
-    return out;
-  }
+  const mesClave = (offset) => C.mesClave(hoyISO(), offset);
+  const calcularKPIs = () => C.calcularKPIs(db, idx, hoyISO());
+  const serieIngresos = (meses) => C.serieIngresos(db, hoyISO(), meses);
 
   /* =======================================================================
      Estado de la interfaz (filtros)
@@ -476,18 +384,7 @@
   /* =======================================================================
      VISTA: Clientes
      ======================================================================= */
-  function filtrarClientes(f) {
-    const q = norm(f.q);
-    const qd = digitos(f.q);
-    return db.clientes.filter((c) => {
-      if (f.seg !== 'todos' && segmento(c) !== f.seg) return false;
-      if (f.ent && c.entrenador !== f.ent) return false;
-      if (f.origen && c.origen !== f.origen) return false;
-      if (!q) return true;
-      const txt = norm(`${c.nombre} ${c.apellidos} ${c.email} ${c.objetivo}`);
-      return q.split(/\s+/).every((p) => txt.includes(p)) || (qd.length >= 3 && digitos(c.telefono).includes(qd));
-    });
-  }
+  const filtrarClientes = (f) => C.filtrarClientes(db, idx, f, hoyISO());
   const ORDEN_CLI = {
     nombre: (c) => norm(nombreCompleto(c)),
     estado: (c) => ['activo', 'novuelve', 'lead', 'baja'].indexOf(segmento(c)),
@@ -1064,18 +961,11 @@
           consentimiento: fd.get('consentimiento') === 'on',
           notas: String(fd.get('notas')).trim(),
         };
-        let ok = true;
-        if (!datos.nombre) { marcarError(form, 'nombre', 'Escribe el nombre.'); ok = false; }
-        if (!datos.apellidos) { marcarError(form, 'apellidos', 'Escribe los apellidos.'); ok = false; }
-        const tel = digitos(datos.telefono);
-        if (!/^[6789]\d{8}$/.test(tel)) { marcarError(form, 'telefono', 'Debe ser un teléfono español de 9 cifras (empieza por 6, 7, 8 o 9).'); ok = false; }
-        else if (db.clientes.some((x) => x.id !== (c && c.id) && digitos(x.telefono) === tel)) { marcarError(form, 'telefono', 'Ya hay otro cliente con este teléfono.'); ok = false; }
-        if (datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) { marcarError(form, 'email', 'El email no tiene un formato válido.'); ok = false; }
-        else if (datos.email && db.clientes.some((x) => x.id !== (c && c.id) && x.email === datos.email)) { marcarError(form, 'email', 'Ya hay otro cliente con este email.'); ok = false; }
-        if (!datos.alta) { marcarError(form, 'alta', 'Indica la fecha de alta.'); ok = false; }
-        else if (datos.alta > hoyISO()) { marcarError(form, 'alta', 'La fecha de alta no puede ser futura.'); ok = false; }
+        const errores = C.validarCliente(datos, db, c ? c.id : null, hoyISO(), c ? stats(c.id) : null);
+        Object.entries(errores).forEach(([k, msg]) => marcarError(form, k, msg));
+        const ok = !Object.keys(errores).length;
         if (!ok) return enfocarPrimerError(form);
-        datos.telefono = tel.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+        datos.telefono = C.formatearTelefono(datos.telefono);
         if (c) {
           Object.assign(c, datos);
           guardar();
@@ -1166,24 +1056,22 @@
         const tipo = fd.get('tipo');
         const fecha = fd.get('fecha');
         const desc = String(fd.get('descripcion')).trim();
-        let ok = true;
-        if (!cid) { marcarError(form, 'cliente', 'Elige un cliente.'); ok = false; }
-        if (!fecha) { marcarError(form, 'fecha', 'Indica la fecha.'); ok = false; }
-        else if (fecha > hoyISO()) { marcarError(form, 'fecha', 'No se pueden registrar actividades futuras. Para algo pendiente, crea una tarea.'); ok = false; }
+        const cl0 = cid ? cliente(cid) : null;
         const act = { id: uid('A'), clienteId: cid, fecha, tipo, descripcion: desc };
         if (tipo === 'venta') {
           const p = D.PRODUCTOS[fd.get('producto')];
-          const imp = Number(fd.get('importe'));
-          if (!(imp >= 0) || String(fd.get('importe')).trim() === '') { marcarError(form, 'importe', 'Indica un importe válido (0 o más).'); ok = false; }
+          const crudo = String(fd.get('importe')).trim();
+          const imp = crudo === '' ? NaN : Number(crudo);
           Object.assign(act, { producto: p.id, importe: Math.round(imp * 100) / 100, sesiones: p.sesiones, pago: fd.get('pago'), descripcion: desc || `Compra de ${p.nombre.toLowerCase()}` });
         } else if (tipo === 'sesion') {
           if (!desc) act.descripcion = 'Sesión de entrenamiento';
-          const cl = cid && cliente(cid);
-          if (cl) act.entrenador = cl.entrenador;
-        } else {
-          if (!desc) { marcarError(form, 'descripcion', 'Describe brevemente el contacto.'); ok = false; }
-          if (tipo !== 'nota') act.resultado = fd.get('resultado');
+          if (cl0) act.entrenador = cl0.entrenador;
+        } else if (tipo !== 'nota') {
+          act.resultado = fd.get('resultado');
         }
+        const errores = C.validarActividad(act, cl0, hoyISO());
+        Object.entries(errores).forEach(([k, msg]) => marcarError(form, k, msg));
+        let ok = !Object.keys(errores).length;
         let tarea = null;
         if (fd.get('seguir') === 'on') {
           const tdesc = String(fd.get('tdesc')).trim();
@@ -1243,10 +1131,9 @@
           id: uid('T'), clienteId: fd.get('cliente'), tipo: fd.get('tipo'), descripcion: String(fd.get('descripcion')).trim(),
           vence: fd.get('vence'), prioridad: fd.get('prioridad'), estado: 'pendiente', completada: null, creada: hoyISO(),
         };
-        let ok = true;
-        if (!t.clienteId) { marcarError(form, 'cliente', 'Elige un cliente.'); ok = false; }
-        if (!t.descripcion) { marcarError(form, 'descripcion', 'Describe la tarea.'); ok = false; }
-        if (!t.vence) { marcarError(form, 'vence', 'Indica la fecha límite.'); ok = false; }
+        const errores = C.validarTarea(t, hoyISO(), null);
+        Object.entries(errores).forEach(([k, msg]) => marcarError(form, k, msg));
+        const ok = !Object.keys(errores).length;
         if (!ok) return enfocarPrimerError(form);
         db.tareas.push(t);
         guardar();
@@ -1260,14 +1147,8 @@
   /* =======================================================================
      Exportación CSV (para facturación / hoja de cálculo)
      ======================================================================= */
-  function descargarCSV(nombre, cabeceras, filas) {
-    const celda = (v) => {
-      let s = String(v == null ? '' : v);
-      if (/^[=+\-@]/.test(s)) s = "'" + s; // evita fórmulas al abrir en Excel
-      return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const csv = '\ufeff' + [cabeceras, ...filas].map((f) => f.map(celda).join(';')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  function descargar(nombre, contenido, tipo) {
+    const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
     const a = document.createElement('a');
     a.href = url;
     a.download = nombre;
@@ -1276,6 +1157,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const descargarCSV = (nombre, cabeceras, filas) => descargar(nombre, C.generarCSV(cabeceras, filas), 'text/csv;charset=utf-8');
   function exportarClientes() {
     const lista = ordenarClientes(filtrarClientes(ui.cli));
     descargarCSV(`clientes-${hoyISO()}.csv`,
@@ -1424,7 +1306,7 @@
     'act-tipo': (el) => { ui.act.tipo = el.dataset.tipo; render(); },
     'export-clients': exportarClientes,
     'export-activity': exportarActividad,
-    'reset-demo': () => confirmar({ titulo: 'Restaurar datos de demostración', mensaje: 'Se borrarán los cambios que hayas hecho en este navegador y se volverán a cargar los 27 clientes de ejemplo.', ok: 'Restaurar' }, () => {
+    'reset-demo': () => confirmar({ titulo: 'Restaurar datos de demostración', mensaje: 'Se borrarán los cambios que hayas hecho en este navegador y se volverán a cargar los 28 contactos de ejemplo.', ok: 'Restaurar' }, () => {
       db = semilla();
       persistir(db);
       idx = construirIndice();
